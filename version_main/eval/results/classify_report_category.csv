@@ -1,8 +1,0 @@
-label,precision,recall,f1,support
-Access,0.962,1.0,0.98,25
-Application,0.882,0.938,0.909,16
-Email & Collaboration,1.0,1.0,1.0,29
-General / Service request,1.0,0.875,0.933,8
-Hardware,1.0,1.0,1.0,18
-Infrastructure & Config,1.0,0.926,0.962,27
-Network,0.963,1.0,0.981,26
