@@ -1,0 +1,202 @@
+[
+  {
+    "group": "T20",
+    "title": "remote access keeps kicking me out",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T07",
+    "title": "Fiori launchpad rejects me since I updated my credentials",
+    "bm25_first_dup_rank": 2,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T27",
+    "title": "mail client offline, nothing new arriving",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T29",
+    "title": "chat app shows blank window",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T35",
+    "title": "laptop wants a 48 digit code before Windows",
+    "bm25_first_dup_rank": 2,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 2,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T38",
+    "title": "documents never come out of the office printer",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T42",
+    "title": "billing app dead, volume at capacity",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 2
+  },
+  {
+    "group": "T49",
+    "title": "browser privacy warning on timesheet site",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T23",
+    "title": "HR portal address won't resolve",
+    "bm25_first_dup_rank": 3,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 2,
+    "hybrid_rerank_first_dup_rank": 2
+  },
+  {
+    "group": "T28",
+    "title": "can't send, storage limit reached",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T30",
+    "title": "colleagues can't hear me in calls",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T40",
+    "title": "external screens stay dark on the USB-C dock",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T03",
+    "title": "approval prompts not reaching my new handset",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 3,
+    "hybrid_first_dup_rank": 2,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T08",
+    "title": "permission denied on team folder after transfer",
+    "bm25_first_dup_rank": 2,
+    "dense_first_dup_rank": 2,
+    "hybrid_first_dup_rank": 2,
+    "hybrid_rerank_first_dup_rank": 5
+  },
+  {
+    "group": "T44",
+    "title": "order system database refusing new sessions at peak",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T45",
+    "title": "reporting DB writes failing, log can't grow",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T47",
+    "title": "bad gateway page after tonight's release",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T21",
+    "title": "laptop won't join corporate wireless after rebuild",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T26",
+    "title": "video meetings with clients fail on office network",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T17",
+    "title": "PDF editor reverted to reader mode",
+    "bm25_first_dup_rank": 3,
+    "dense_first_dup_rank": 2,
+    "hybrid_first_dup_rank": 2,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T10",
+    "title": "spreadsheet program closes when opening large report",
+    "bm25_first_dup_rank": 5,
+    "dense_first_dup_rank": 14,
+    "hybrid_first_dup_rank": 7,
+    "hybrid_rerank_first_dup_rank": 6
+  },
+  {
+    "group": "T33",
+    "title": "team inbox not visible in desktop mail",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T19",
+    "title": "VPN rejects machine certificate",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T12",
+    "title": "CRM pages crawl in Chrome",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  },
+  {
+    "group": "T46",
+    "title": "service account rejected after credential rotation",
+    "bm25_first_dup_rank": 1,
+    "dense_first_dup_rank": 1,
+    "hybrid_first_dup_rank": 1,
+    "hybrid_rerank_first_dup_rank": 1
+  }
+]

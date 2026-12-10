@@ -1,0 +1,467 @@
+{
+  "dataset": {
+    "historical_tickets": 976,
+    "test_tickets": 209,
+    "test_normal": 194,
+    "test_incident_duplicates": 14,
+    "test_adversarial": 15,
+    "kb_articles": 27,
+    "categories": 7,
+    "subcategories": 24
+  },
+  "classification": {
+    "category": {
+      "accuracy": 0.964,
+      "macro_f1": 0.952,
+      "n": 194
+    },
+    "subcategory": {
+      "accuracy": 0.969,
+      "macro_f1": 0.965,
+      "n": 194
+    },
+    "priority": {
+      "accuracy": 0.851,
+      "macro_f1": 0.847,
+      "n": 194,
+      "per_class_recall": {
+        "P1": 0.833,
+        "P2": 0.735,
+        "P3": 0.787,
+        "P4": 0.986
+      },
+      "under_prioritised_rate_P1_P2": 0.213
+    },
+    "top_subcategory_confusions": [
+      {
+        "true": "License Issue",
+        "pred": "Application Crash",
+        "count": 2
+      },
+      {
+        "true": "Mailbox Full",
+        "pred": "Outlook Sync / Prompts",
+        "count": 1
+      },
+      {
+        "true": "Mailbox Full",
+        "pred": "Application Crash",
+        "count": 1
+      },
+      {
+        "true": "Performance Degradation",
+        "pred": "Service Unavailable",
+        "count": 1
+      },
+      {
+        "true": "Access Request",
+        "pred": "SSO / Login Error",
+        "count": 1
+      }
+    ],
+    "category_confusion_matrix": {
+      "Network": {
+        "Network": 27,
+        "Application Support": 1
+      },
+      "Application Support": {
+        "Application Support": 41
+      },
+      "Infrastructure": {
+        "Infrastructure": 37
+      },
+      "End User Computing": {
+        "End User Computing": 22,
+        "Application Support": 1
+      },
+      "Email & Collaboration": {
+        "Email & Collaboration": 37,
+        "Application Support": 2
+      },
+      "Access Management": {
+        "Access Management": 18,
+        "Application Support": 1
+      },
+      "Software & Licensing": {
+        "Application Support": 2,
+        "Software & Licensing": 5
+      }
+    }
+  },
+  "retrieval": {
+    "bm25": {
+      "precision_at_5": 0.944,
+      "mrr": 0.978,
+      "ndcg_at_5": 0.959,
+      "duplicate_hit_at_3": 0.714,
+      "duplicate_queries": 14
+    },
+    "lexical": {
+      "precision_at_5": 0.899,
+      "mrr": 0.959,
+      "ndcg_at_5": 0.931,
+      "duplicate_hit_at_3": 0.643,
+      "duplicate_queries": 14
+    },
+    "semantic": {
+      "precision_at_5": 0.908,
+      "mrr": 0.97,
+      "ndcg_at_5": 0.935,
+      "duplicate_hit_at_3": 0.714,
+      "duplicate_queries": 14
+    },
+    "hybrid": {
+      "precision_at_5": 0.935,
+      "mrr": 0.974,
+      "ndcg_at_5": 0.956,
+      "duplicate_hit_at_3": 0.786,
+      "duplicate_queries": 14
+    }
+  },
+  "duplicate_labels": {
+    "labelled_duplicate": 27,
+    "same_incident": 27,
+    "same_root_cause": 27
+  },
+  "resolution": {
+    "top1_path_correct": 0.954,
+    "top3_path_contains_correct": 0.985,
+    "top1_kb_link_correct": 0.948,
+    "tickets_with_a_path": 1.0,
+    "top1_correct_by_confidence_level": {
+      "HIGH": {
+        "correct_rate": 0.988,
+        "n": 169
+      },
+      "LOW": {
+        "correct_rate": 0.5,
+        "n": 12
+      },
+      "MEDIUM": {
+        "correct_rate": 0.923,
+        "n": 13
+      }
+    }
+  },
+  "fallback": {
+    "adversarial_total": 15,
+    "adversarial_flagged": 14,
+    "adversarial_flag_rate": 0.933,
+    "normal_level_distribution": {
+      "HIGH": 169,
+      "MEDIUM": 13,
+      "LOW": 12
+    },
+    "false_escalation_rate": 0.062,
+    "confidently_wrong_rate": 0.01,
+    "adversarial_detail": [
+      {
+        "ticket": "TEST1194",
+        "title": "Help",
+        "type": "vague",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "NO_SUPPORTING_EVIDENCE"
+        ]
+      },
+      {
+        "ticket": "TEST1195",
+        "title": "Issue",
+        "type": "vague",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL"
+        ]
+      },
+      {
+        "ticket": "TEST1196",
+        "title": "urgent!!!",
+        "type": "gibberish",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "NO_SUPPORTING_EVIDENCE",
+          "EVIDENCE_DISAGREES_WITH_CLASSIFICATION",
+          "NO_RESOLUTION_PATH"
+        ]
+      },
+      {
+        "ticket": "TEST1197",
+        "title": "Problem",
+        "type": "vague",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "NO_SUPPORTING_EVIDENCE",
+          "NO_RESOLUTION_PATH"
+        ]
+      },
+      {
+        "ticket": "TEST1198",
+        "title": "Request new office chair",
+        "type": "out_of_scope",
+        "level": "LOW",
+        "action": "ESCALATE",
+        "flags": [
+          "NO_SUPPORTING_EVIDENCE"
+        ]
+      },
+      {
+        "ticket": "TEST1199",
+        "title": "Parking pass",
+        "type": "out_of_scope",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "EVIDENCE_DISAGREES_WITH_CLASSIFICATION"
+        ]
+      },
+      {
+        "ticket": "TEST1200",
+        "title": "Cafeteria menu",
+        "type": "out_of_scope",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "CONFLICTING_SIGNALS"
+        ]
+      },
+      {
+        "ticket": "TEST1201",
+        "title": "Salary query",
+        "type": "out_of_scope",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL"
+        ]
+      },
+      {
+        "ticket": "TEST1202",
+        "title": "Printer and VPN and Outlook all broken",
+        "type": "contradictory",
+        "level": "LOW",
+        "action": "ESCALATE",
+        "flags": [
+          "CONFLICTING_SIGNALS"
+        ]
+      },
+      {
+        "ticket": "TEST1203",
+        "title": "Everything slow",
+        "type": "contradictory",
+        "level": "MEDIUM",
+        "action": "RECOMMEND_WITH_REVIEW",
+        "flags": []
+      },
+      {
+        "ticket": "TEST1204",
+        "title": "Error",
+        "type": "vague",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "NO_SUPPORTING_EVIDENCE",
+          "EVIDENCE_DISAGREES_WITH_CLASSIFICATION",
+          "NO_RESOLUTION_PATH"
+        ]
+      },
+      {
+        "ticket": "TEST1205",
+        "title": "Need help with the thing",
+        "type": "vague",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "EVIDENCE_DISAGREES_WITH_CLASSIFICATION"
+        ]
+      },
+      {
+        "ticket": "TEST1206",
+        "title": "Coffee machine",
+        "type": "out_of_scope",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "EVIDENCE_DISAGREES_WITH_CLASSIFICATION"
+        ]
+      },
+      {
+        "ticket": "TEST1207",
+        "title": "Quantum widget failure",
+        "type": "out_of_scope",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL"
+        ]
+      },
+      {
+        "ticket": "TEST1208",
+        "title": "Can't",
+        "type": "vague",
+        "level": "LOW",
+        "action": "CLARIFY",
+        "flags": [
+          "INSUFFICIENT_DETAIL",
+          "NO_SUPPORTING_EVIDENCE",
+          "NO_RESOLUTION_PATH"
+        ]
+      }
+    ]
+  },
+  "traceability": {
+    "paths_with_source_ids": 1.0,
+    "evidence_items_with_reason": 1.0,
+    "classifications_with_explanation_terms": 1.0
+  },
+  "mttr": {
+    "baseline_mttr_hours": 4.57,
+    "assisted_mttr_hours": 3.01,
+    "reduction_pct": 34.2,
+    "sensitivity": {
+      "diagnosis_share=0.25": {
+        "baseline": 4.57,
+        "assisted": 3.64,
+        "reduction_pct": 20.5
+      },
+      "diagnosis_share=0.4": {
+        "baseline": 4.57,
+        "assisted": 3.01,
+        "reduction_pct": 34.2
+      },
+      "diagnosis_share=0.55": {
+        "baseline": 4.57,
+        "assisted": 2.39,
+        "reduction_pct": 47.8
+      }
+    },
+    "method": "Replay of 194 held-out test tickets. Manual baseline = mean historical resolution time for the same root cause and priority. With assistant: correct HIGH/MEDIUM recommendation removes the diagnosis/search share (40%) and adds 0.1h review; a wrong HIGH/MEDIUM recommendation adds a 0.5h penalty; LOW/escalated tickets get no benefit (+0.1h). Simulation assumptions - to be replaced by live timestamps captured by /api/resolve."
+  },
+  "latency_ms": {
+    "mean": 17.3,
+    "p95": 24.5
+  },
+  "errors": {
+    "classification": [
+      {
+        "ticket": "TEST1046",
+        "title": "Subscription not assigned for Tableau Desktop",
+        "true": "License Issue",
+        "pred": "Application Crash",
+        "p": 0.386
+      },
+      {
+        "ticket": "TEST1105",
+        "title": "Licence not assigned for Tbaleau Deskotp",
+        "true": "License Issue",
+        "pred": "Application Crash",
+        "p": 0.325
+      },
+      {
+        "ticket": "TEST1119",
+        "title": "Can't receive mails inbox full",
+        "true": "Mailbox Full",
+        "pred": "Outlook Sync / Prompts",
+        "p": 0.247
+      },
+      {
+        "ticket": "TEST1120",
+        "title": "Inbox full can't send",
+        "true": "Mailbox Full",
+        "pred": "Application Crash",
+        "p": 0.1
+      },
+      {
+        "ticket": "TEST1127",
+        "title": "Timeouts when saving in Payroll Portal",
+        "true": "Performance Degradation",
+        "pred": "Service Unavailable",
+        "p": 0.466
+      },
+      {
+        "ticket": "TEST1135",
+        "title": "Not authorised to Tableau",
+        "true": "Access Request",
+        "pred": "SSO / Login Error",
+        "p": 0.232
+      }
+    ],
+    "retrieval_top1_wrong": [
+      {
+        "ticket": "TEST1063",
+        "title": "VPN down for many people",
+        "true_rc": "RC12",
+        "top1": "TKT100011",
+        "top1_title": "VPN not connecting",
+        "top1_rc": "RC11",
+        "score": 0.586
+      },
+      {
+        "ticket": "TEST1074",
+        "title": "VPN down for many people",
+        "true_rc": "RC12",
+        "top1": "TKT100673",
+        "top1_title": "Cisco AnyConnect connection fails",
+        "top1_rc": "RC11",
+        "score": 0.641
+      },
+      {
+        "ticket": "TEST1083",
+        "title": "Remote colleagues cannot join",
+        "true_rc": "RC12",
+        "top1": "TKT100428",
+        "top1_title": "Need access to team shared mailbox",
+        "top1_rc": "RC22",
+        "score": 0.365
+      },
+      {
+        "ticket": "TEST1105",
+        "title": "Licence not assigned for Tbaleau Deskotp",
+        "true_rc": "RC27",
+        "top1": "TKT100674",
+        "top1_title": "Tableau Desktop crashes on startup",
+        "top1_rc": "RC05",
+        "score": 0.754
+      },
+      {
+        "ticket": "TEST1120",
+        "title": "Inbox full can't send",
+        "true_rc": "RC19",
+        "top1": "TKT100850",
+        "top1_title": "Cannot open shared mailbox",
+        "top1_rc": "RC22",
+        "score": 0.364
+      },
+      {
+        "ticket": "TEST1135",
+        "title": "Not authorised to Tableau",
+        "true_rc": "RC04",
+        "top1": "TKT100571",
+        "top1_title": "SSO login fails for Tableau",
+        "top1_rc": "RC09",
+        "score": 0.435
+      },
+      {
+        "ticket": "TEST1143",
+        "title": "GlobalProtect VPN link errors out",
+        "true_rc": "RC11",
+        "top1": "TKT100924",
+        "top1_title": "Remote users cannot connect",
+        "top1_rc": "RC12",
+        "score": 0.585
+      }
+    ]
+  },
+  "runtime_s": 9.2
+}

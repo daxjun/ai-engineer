@@ -1,0 +1,314 @@
+{
+    "analysis_id": "23020db1-2c71-4628-bca4-76849a6b7b4b",
+    "ticket_id": "NEW-CC9CF3",
+    "redactions": [],
+    "summary": {
+        "short": "Cant sign in to SAP after password change.",
+        "long": "Since I changed my password this morning SAP keeps showing AADSTS50173. Other apps work fine, only SAP.",
+        "generator": "extractive"
+    },
+    "classification": {
+        "category": {
+            "label": "Access",
+            "confidence": 0.9383,
+            "alternatives": [
+                [
+                    "Access",
+                    0.9383
+                ],
+                [
+                    "Application",
+                    0.0384
+                ],
+                [
+                    "General / Service request",
+                    0.0059
+                ]
+            ]
+        },
+        "subcategory": {
+            "label": "SSO",
+            "confidence": 0.7487,
+            "alternatives": [
+                [
+                    "SSO",
+                    0.7487
+                ],
+                [
+                    "Password reset",
+                    0.0858
+                ],
+                [
+                    "MFA",
+                    0.0248
+                ]
+            ]
+        },
+        "priority": {
+            "label": "P3",
+            "confidence": 0.5959,
+            "alternatives": [
+                [
+                    "P3",
+                    0.5959
+                ],
+                [
+                    "P4",
+                    0.2804
+                ],
+                [
+                    "P2",
+                    0.1208
+                ]
+            ]
+        },
+        "top_terms": [
+            "password",
+            "my password",
+            "changed my",
+            "sign in",
+            "sap"
+        ],
+        "second_opinion": {
+            "category": "Access",
+            "source": "retrieval"
+        }
+    },
+    "similar_tickets": [
+        {
+            "id": "INC-0025",
+            "score": 1.0,
+            "is_duplicate": true,
+            "match_reason": "same service (Azure AD) + error AADSTS50173 + shared keywords + similar meaning",
+            "status": "Resolved",
+            "excerpt": "SAP SSO login fails with AADSTS50173 after a password reset.",
+            "title": "Can't sign in to SAP after password change",
+            "short_summary": "SAP SSO login fails with AADSTS50173 after a password reset.",
+            "category": "Access",
+            "subcategory": "SSO",
+            "priority": "P4",
+            "affected_service": "Azure AD",
+            "application": "SAP",
+            "kb_id": "KB-007",
+            "resolution_notes": "Revoked the user's refresh tokens (sessions) in Entra ID; cleared the browser cookies for login.microsoftonline.com.",
+            "restricted": false,
+            "created_at": "2026-01-09T08:51:00",
+            "ranks": {
+                "final": 1,
+                "bm25": 2,
+                "dense": 3,
+                "rrf": 0.02407
+            }
+        },
+        {
+            "id": "INC-0310",
+            "score": 1.0,
+            "is_duplicate": true,
+            "match_reason": "same service (Azure AD) + error AADSTS50173",
+            "status": "Resolved",
+            "excerpt": "SAP SSO login fails with AADSTS50173 after a password reset.",
+            "title": "Can't sign in to SAP after password change",
+            "short_summary": "SAP SSO login fails with AADSTS50173 after a password reset.",
+            "category": "Access",
+            "subcategory": "SSO",
+            "priority": "P2",
+            "affected_service": "Azure AD",
+            "application": "SAP",
+            "kb_id": "KB-007",
+            "resolution_notes": "Resolution: Revoked the user's refresh tokens (sessions) in Entra ID; cleared the browser cookies for login.microsoftonline.com; had the user sign in to the application again in a fresh browser session.",
+            "restricted": false,
+            "created_at": "2026-03-26T11:32:00",
+            "ranks": {
+                "final": 2,
+                "bm25": 4,
+                "dense": 5,
+                "rrf": 0.02332
+            }
+        },
+        {
+            "id": "INC-0420",
+            "score": 1.0,
+            "is_duplicate": true,
+            "match_reason": "same service (Azure AD) + error AADSTS50173 + shared keywords + similar meaning",
+            "status": "Resolved",
+            "excerpt": "SAP SSO login fails with AADSTS50173 after a password reset.",
+            "title": "Can't sign in to SAP after password change",
+            "short_summary": "SAP SSO login fails with AADSTS50173 after a password reset.",
+            "category": "Access",
+            "subcategory": "SSO",
+            "priority": "P4",
+            "affected_service": "Azure AD",
+            "application": "SAP",
+            "kb_id": "KB-007",
+            "resolution_notes": "Fix: Revoked the user's refresh tokens (sessions) in Entra ID.",
+            "restricted": false,
+            "created_at": "2026-04-29T10:56:00",
+            "ranks": {
+                "final": 3,
+                "bm25": 1,
+                "dense": 1,
+                "rrf": 0.02459
+            }
+        },
+        {
+            "id": "INC-0549",
+            "score": 0.9999,
+            "is_duplicate": true,
+            "match_reason": "same service (Azure AD) + error AADSTS50173",
+            "status": "Resolved",
+            "excerpt": "SAP Fiori SSO login failing since password reset [restricted - title only]",
+            "title": "SAP Fiori SSO login failing since password reset",
+            "short_summary": "[restricted - title only]",
+            "category": "Access",
+            "subcategory": "SSO",
+            "priority": "P3",
+            "affected_service": "Azure AD",
+            "application": "SAP Fiori",
+            "kb_id": "KB-007",
+            "resolution_notes": "[restricted - title only]",
+            "restricted": true,
+            "created_at": "2026-06-01T10:07:00",
+            "ranks": {
+                "final": 4,
+                "bm25": 6,
+                "dense": 6,
+                "rrf": 0.02273
+            }
+        },
+        {
+            "id": "INC-0794",
+            "score": 0.9997,
+            "is_duplicate": true,
+            "match_reason": "same service (Azure AD) + error AADSTS50173",
+            "status": "Resolved",
+            "excerpt": "Workday SSO login fails with AADSTS50173 after a password reset.",
+            "title": "authentication fails for workday after i changed my password",
+            "short_summary": "Workday SSO login fails with AADSTS50173 after a password reset.",
+            "category": "Access",
+            "subcategory": "SSO",
+            "priority": "P2",
+            "affected_service": "Azure AD",
+            "application": "Workday",
+            "kb_id": "KB-007",
+            "resolution_notes": "Resolution: Revoked the user's refresh tokens (sessions) in Entra ID; cleared the browser cookies for login.microsoftonline.com; had the user sign in to the application again in a fresh browser session.",
+            "restricted": false,
+            "created_at": "2026-07-30T11:08:00",
+            "ranks": {
+                "final": 5,
+                "bm25": 14,
+                "dense": 12,
+                "rrf": 0.02046
+            }
+        }
+    ],
+    "kb_articles": [
+        {
+            "id": "KB-007",
+            "title": "SSO sign-in fails with AADSTS50173 after a password change",
+            "score": 1.0,
+            "excerpt": "Tokens issued before the password change were invalidated but the browser keeps presenting the old session.",
+            "steps": [
+                "Revoke the user's refresh tokens (sessions) in Entra ID",
+                "Clear the browser cookies for login.microsoftonline.com",
+                "Have the user sign in to the application again in a fresh browser session"
+            ]
+        },
+        {
+            "id": "KB-013",
+            "title": "SAP GUI hangs or dumps on a large ALV export",
+            "score": 0.1277,
+            "excerpt": "A foreground export of a very large result set exceeds the dialog work process memory.",
+            "steps": [
+                "Run the report as a background job (F9) instead of in the foreground",
+                "Download the result from the spool (SP01) as a spreadsheet",
+                "Ask the user to filter by period if the export must be done online"
+            ]
+        }
+    ],
+    "recommendation": {
+        "steps": [
+            {
+                "text": "Revoked the user's refresh tokens (sessions) in Entra ID",
+                "source_id": "INC-0025",
+                "excerpt": "Revoked the user's refresh tokens (sessions) in Entra ID",
+                "why": "recorded fix on a duplicate resolved ticket (score 1.00; same service (Azure AD) + error AADSTS50173 + shared keywords + similar meaning); same fix family as INC-0310, INC-0420, INC-0794"
+            },
+            {
+                "text": "Cleared the browser cookies for login.microsoftonline.com",
+                "source_id": "INC-0025",
+                "excerpt": "Cleared the browser cookies for login.microsoftonline.com",
+                "why": "recorded fix on a duplicate resolved ticket (score 1.00; same service (Azure AD) + error AADSTS50173 + shared keywords + similar meaning); same fix family as INC-0310, INC-0420, INC-0794"
+            },
+            {
+                "text": "Have the user sign in to the application again in a fresh browser session",
+                "source_id": "KB-007",
+                "excerpt": "Have the user sign in to the application again in a fresh browser session",
+                "why": "step from KB-007 (SSO sign-in fails with AADSTS50173 after a password change)"
+            }
+        ],
+        "paths": [
+            {
+                "title": "SSO sign-in fails with AADSTS50173 after a password change",
+                "steps": [
+                    {
+                        "text": "Revoked the user's refresh tokens (sessions) in Entra ID",
+                        "source_id": "INC-0025",
+                        "excerpt": "Revoked the user's refresh tokens (sessions) in Entra ID",
+                        "why": "recorded fix on a duplicate resolved ticket (score 1.00; same service (Azure AD) + error AADSTS50173 + shared keywords + similar meaning); same fix family as INC-0310, INC-0420, INC-0794"
+                    },
+                    {
+                        "text": "Cleared the browser cookies for login.microsoftonline.com",
+                        "source_id": "INC-0025",
+                        "excerpt": "Cleared the browser cookies for login.microsoftonline.com",
+                        "why": "recorded fix on a duplicate resolved ticket (score 1.00; same service (Azure AD) + error AADSTS50173 + shared keywords + similar meaning); same fix family as INC-0310, INC-0420, INC-0794"
+                    },
+                    {
+                        "text": "Have the user sign in to the application again in a fresh browser session",
+                        "source_id": "KB-007",
+                        "excerpt": "Have the user sign in to the application again in a fresh browser session",
+                        "why": "step from KB-007 (SSO sign-in fails with AADSTS50173 after a password change)"
+                    }
+                ],
+                "support": [
+                    "INC-0025",
+                    "INC-0310",
+                    "INC-0420",
+                    "INC-0794",
+                    "INC-0562",
+                    "KB-007"
+                ]
+            }
+        ],
+        "overall_confidence": "High",
+        "fallback": null,
+        "generator": "extractive",
+        "human_review_required": false,
+        "banner": null,
+        "dropped_steps": 0,
+        "reasons": [
+            "category 0.94, best match 1.00, 3 of top 3 share a fix"
+        ]
+    },
+    "signals": {
+        "cat_prob": 0.9383,
+        "top1": 1.0,
+        "agree": 3,
+        "second_opinion": "Access",
+        "second_opinion_source": "retrieval",
+        "disagree": false,
+        "priority": "P3",
+        "category": "Access",
+        "subcategory": "SSO"
+    },
+    "model_versions": {
+        "classifier": "tfidf-lr-cal-2026-12-10T12:21:47",
+        "dense_encoder": "lsa-256",
+        "reranker": "feature-lr",
+        "llm": "unavailable (fallbacks active)",
+        "summary": "extractive",
+        "recommendation": "extractive"
+    },
+    "created_at": "2026-12-10T07:08:47+00:00",
+    "recommended_at": "2026-12-10T07:08:47+00:00",
+    "latency_ms": 228
+}
