@@ -1,0 +1,185 @@
+{
+  "baseline_historical": {
+    "Access": {
+      "n": 143,
+      "mean_h": 18.14,
+      "median_h": 13.2,
+      "sla_breach_rate": 0.07
+    },
+    "Application": {
+      "n": 157,
+      "mean_h": 19.42,
+      "median_h": 12.97,
+      "sla_breach_rate": 0.083
+    },
+    "Email & Collaboration": {
+      "n": 119,
+      "mean_h": 20.37,
+      "median_h": 12.72,
+      "sla_breach_rate": 0.092
+    },
+    "General / Service request": {
+      "n": 42,
+      "mean_h": 19.05,
+      "median_h": 12.91,
+      "sla_breach_rate": 0.095
+    },
+    "Hardware": {
+      "n": 118,
+      "mean_h": 20.72,
+      "median_h": 13.95,
+      "sla_breach_rate": 0.11
+    },
+    "Infrastructure & Config": {
+      "n": 141,
+      "mean_h": 7.29,
+      "median_h": 3.55,
+      "sla_breach_rate": 0.064
+    },
+    "Network": {
+      "n": 119,
+      "mean_h": 13.86,
+      "median_h": 8.1,
+      "sla_breach_rate": 0.067
+    },
+    "_all": {
+      "n": 839,
+      "mean_h": 16.67,
+      "median_h": 10.22,
+      "sla_breach_rate": 0.081
+    }
+  },
+  "projection_test": {
+    "assumptions": {
+      "diagnosis_share": 0.4,
+      "reductions": [
+        0.3,
+        0.5,
+        0.7
+      ],
+      "eligible_rule": "top-1 match is a true duplicate and confidence is High or Medium"
+    },
+    "by_category": {
+      "Access": {
+        "n": 21,
+        "eligible": 19,
+        "baseline_mean_h": 16.27,
+        "baseline_sla_breach_rate": 0.048,
+        "assisted_mean_h_30": 14.6,
+        "assisted_sla_breach_rate_30": 0.048,
+        "reduction_pct_30": 10.2,
+        "assisted_mean_h_50": 13.49,
+        "assisted_sla_breach_rate_50": 0.048,
+        "reduction_pct_50": 17.1,
+        "assisted_mean_h_70": 12.38,
+        "assisted_sla_breach_rate_70": 0.0,
+        "reduction_pct_70": 23.9
+      },
+      "Application": {
+        "n": 10,
+        "eligible": 9,
+        "baseline_mean_h": 18.2,
+        "baseline_sla_breach_rate": 0.2,
+        "assisted_mean_h_30": 16.26,
+        "assisted_sla_breach_rate_30": 0.1,
+        "reduction_pct_30": 10.7,
+        "assisted_mean_h_50": 14.96,
+        "assisted_sla_breach_rate_50": 0.0,
+        "reduction_pct_50": 17.8,
+        "assisted_mean_h_70": 13.67,
+        "assisted_sla_breach_rate_70": 0.0,
+        "reduction_pct_70": 24.9
+      },
+      "Email & Collaboration": {
+        "n": 22,
+        "eligible": 20,
+        "baseline_mean_h": 22.93,
+        "baseline_sla_breach_rate": 0.273,
+        "assisted_mean_h_30": 20.58,
+        "assisted_sla_breach_rate_30": 0.136,
+        "reduction_pct_30": 10.3,
+        "assisted_mean_h_50": 19.01,
+        "assisted_sla_breach_rate_50": 0.091,
+        "reduction_pct_50": 17.1,
+        "assisted_mean_h_70": 17.44,
+        "assisted_sla_breach_rate_70": 0.045,
+        "reduction_pct_70": 23.9
+      },
+      "General / Service request": {
+        "n": 6,
+        "eligible": 0,
+        "baseline_mean_h": 13.73,
+        "baseline_sla_breach_rate": 0.0,
+        "assisted_mean_h_30": 13.73,
+        "assisted_sla_breach_rate_30": 0.0,
+        "reduction_pct_30": 0.0,
+        "assisted_mean_h_50": 13.73,
+        "assisted_sla_breach_rate_50": 0.0,
+        "reduction_pct_50": 0.0,
+        "assisted_mean_h_70": 13.73,
+        "assisted_sla_breach_rate_70": 0.0,
+        "reduction_pct_70": 0.0
+      },
+      "Hardware": {
+        "n": 14,
+        "eligible": 13,
+        "baseline_mean_h": 20.3,
+        "baseline_sla_breach_rate": 0.071,
+        "assisted_mean_h_30": 17.99,
+        "assisted_sla_breach_rate_30": 0.071,
+        "reduction_pct_30": 11.4,
+        "assisted_mean_h_50": 16.45,
+        "assisted_sla_breach_rate_50": 0.071,
+        "reduction_pct_50": 19.0,
+        "assisted_mean_h_70": 14.91,
+        "assisted_sla_breach_rate_70": 0.071,
+        "reduction_pct_70": 26.6
+      },
+      "Infrastructure & Config": {
+        "n": 20,
+        "eligible": 15,
+        "baseline_mean_h": 6.79,
+        "baseline_sla_breach_rate": 0.1,
+        "assisted_mean_h_30": 6.1,
+        "assisted_sla_breach_rate_30": 0.1,
+        "reduction_pct_30": 10.2,
+        "assisted_mean_h_50": 5.63,
+        "assisted_sla_breach_rate_50": 0.1,
+        "reduction_pct_50": 17.0,
+        "assisted_mean_h_70": 5.17,
+        "assisted_sla_breach_rate_70": 0.05,
+        "reduction_pct_70": 23.8
+      },
+      "Network": {
+        "n": 18,
+        "eligible": 18,
+        "baseline_mean_h": 14.32,
+        "baseline_sla_breach_rate": 0.167,
+        "assisted_mean_h_30": 12.6,
+        "assisted_sla_breach_rate_30": 0.056,
+        "reduction_pct_30": 12.0,
+        "assisted_mean_h_50": 11.45,
+        "assisted_sla_breach_rate_50": 0.056,
+        "reduction_pct_50": 20.0,
+        "assisted_mean_h_70": 10.31,
+        "assisted_sla_breach_rate_70": 0.0,
+        "reduction_pct_70": 28.0
+      },
+      "_all": {
+        "n": 111,
+        "eligible": 94,
+        "baseline_mean_h": 16.11,
+        "baseline_sla_breach_rate": 0.135,
+        "assisted_mean_h_30": 14.46,
+        "assisted_sla_breach_rate_30": 0.081,
+        "reduction_pct_30": 10.3,
+        "assisted_mean_h_50": 13.36,
+        "assisted_sla_breach_rate_50": 0.063,
+        "reduction_pct_50": 17.1,
+        "assisted_mean_h_70": 12.26,
+        "assisted_sla_breach_rate_70": 0.027,
+        "reduction_pct_70": 23.9
+      }
+    }
+  }
+}
