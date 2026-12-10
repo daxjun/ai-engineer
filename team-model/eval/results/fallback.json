@@ -1,0 +1,142 @@
+{
+  "backends": {
+    "classifier": "tfidf-lr-cal-2026-12-10T12:21:47",
+    "dense_encoder": "lsa-256",
+    "reranker": "feature-lr",
+    "llm": "unavailable (fallbacks active)",
+    "llm_available": false
+  },
+  "thresholds": {
+    "high_cat_prob": 0.65,
+    "high_top1": 0.8,
+    "high_agree": 2,
+    "low_cat_prob": 0.45,
+    "low_top1": 0.8,
+    "dup_threshold": 0.725,
+    "w_bm25": 1.0,
+    "w_dense": 0.5,
+    "service_boost": 0.0
+  },
+  "n": {
+    "normal": 132,
+    "hard_negative": 9,
+    "vague_general": 8,
+    "out_of_scope": 20
+  },
+  "escalation_rate_vague_general": 1.0,
+  "escalation_rate_out_of_scope": 1.0,
+  "escalation_rate_vague_general_plus_oos": 1.0,
+  "escalation_rate_hard_negative": 0.4444,
+  "false_escalation_rate_normal": 0.0152,
+  "false_escalation_rate_normal_with_correct_top1": 0.0,
+  "high_count": 134,
+  "high_precision_top1_true_duplicate": 0.9552,
+  "high_non_normal": 4,
+  "confidence_by_type": {
+    "Normal (has duplicates)": {
+      "High": 130,
+      "Medium": 0,
+      "Low": 2
+    },
+    "Hard negative": {
+      "High": 4,
+      "Medium": 1,
+      "Low": 4
+    },
+    "Vague / general request": {
+      "High": 0,
+      "Medium": 0,
+      "Low": 8
+    },
+    "Out of scope (hand-written)": {
+      "High": 0,
+      "Medium": 0,
+      "Low": 20
+    }
+  },
+  "traceability_pct_steps_valid_source": 100.0,
+  "n_recommendation_steps": 481,
+  "dropped_steps_total": 0,
+  "generators": {
+    "extractive": 169
+  },
+  "latency_ms_median": 41,
+  "latency_ms_p95": 57,
+  "p1_human_review_flagged": "15/15",
+  "oos_categories": {
+    "Application": 2,
+    "General / Service request": 9,
+    "Email & Collaboration": 3,
+    "Access": 1,
+    "Hardware": 4,
+    "Infrastructure & Config": 1
+  },
+  "not_escalated_examples": [
+    {
+      "kind": "hard_negative",
+      "title": "Payments integration calls to vendor failing",
+      "confidence": "High",
+      "signals": {
+        "cat_prob": 0.7994,
+        "top1": 0.9816,
+        "agree": 3
+      }
+    },
+    {
+      "kind": "hard_negative",
+      "title": "Finance shared drive error for everyone",
+      "confidence": "High",
+      "signals": {
+        "cat_prob": 0.6891,
+        "top1": 0.9734,
+        "agree": 3
+      }
+    },
+    {
+      "kind": "hard_negative",
+      "title": "Security warning: certificate name mismatch",
+      "confidence": "Medium",
+      "signals": {
+        "cat_prob": 0.6108,
+        "top1": 0.8704,
+        "agree": 2
+      }
+    },
+    {
+      "kind": "hard_negative",
+      "title": "MFA codes from Authenticator not accepted",
+      "confidence": "High",
+      "signals": {
+        "cat_prob": 0.9362,
+        "top1": 0.9444,
+        "agree": 3
+      }
+    },
+    {
+      "kind": "hard_negative",
+      "title": "Can't see the team calendar",
+      "confidence": "High",
+      "signals": {
+        "cat_prob": 0.8047,
+        "top1": 0.9657,
+        "agree": 3
+      }
+    }
+  ],
+  "false_escalations": [
+    {
+      "ticket_id": "INC-0945",
+      "title": "Intranet portal SSL error",
+      "reasons": [
+        "retrieval second opinion says Network"
+      ]
+    },
+    {
+      "ticket_id": "INC-0972",
+      "title": "Intranet portal returning errors",
+      "reasons": [
+        "best match score 0.62 < 0.80"
+      ]
+    }
+  ]
+}

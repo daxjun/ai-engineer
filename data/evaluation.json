@@ -1,0 +1,142 @@
+[
+  {
+    "id": "Q101",
+    "service": "Payroll",
+    "title": "Too many wrong passwords",
+    "description": "My payroll account says locked. My teammates can still sign in.",
+    "expected": {
+      "action": "recommend",
+      "category": "Identity",
+      "subcategory": "Account lockout",
+      "priority": "P3",
+      "relevant_ids": [
+        "H101"
+      ]
+    }
+  },
+  {
+    "id": "Q102",
+    "service": "Payroll",
+    "title": "Payroll returned 503",
+    "description": "Nobody at either site can open payroll today.",
+    "expected": {
+      "action": "recommend",
+      "category": "Application",
+      "subcategory": "Service outage",
+      "priority": "P1",
+      "relevant_ids": [
+        "H102"
+      ]
+    }
+  },
+  {
+    "id": "Q103",
+    "service": "VPN",
+    "title": "Remote login from my laptop fails",
+    "description": "The VPN client says my device credential passed its expiry date yesterday.",
+    "expected": {
+      "action": "recommend",
+      "category": "Identity",
+      "subcategory": "Expired certificate",
+      "priority": "P3",
+      "relevant_ids": [
+        "H103"
+      ]
+    }
+  },
+  {
+    "id": "Q104",
+    "service": "VPN",
+    "title": "Remote staff cannot resolve internal names",
+    "description": "Our team can connect by IP through VPN. Names never resolve.",
+    "expected": {
+      "action": "recommend",
+      "category": "Network",
+      "subcategory": "DNS failure",
+      "priority": "P2",
+      "relevant_ids": [
+        "H104"
+      ]
+    }
+  },
+  {
+    "id": "Q105",
+    "service": "Mail",
+    "title": "Sender gets a mailbox-full notice",
+    "description": "Only my inbox stopped accepting mail. The bounce says storage limit reached.",
+    "expected": {
+      "action": "recommend",
+      "category": "Storage",
+      "subcategory": "Mailbox quota",
+      "priority": "P3",
+      "relevant_ids": [
+        "H105"
+      ]
+    }
+  },
+  {
+    "id": "Q106",
+    "service": "Mail",
+    "title": "Everyone lost access to webmail",
+    "description": "Mail shows service unavailable at every office.",
+    "expected": {
+      "action": "recommend",
+      "category": "Application",
+      "subcategory": "Service outage",
+      "priority": "P1",
+      "relevant_ids": [
+        "H106"
+      ]
+    }
+  },
+  {
+    "id": "Q107",
+    "service": "Printing",
+    "title": "Sheet stuck in second tray",
+    "description": "Our floor printer stopped with a paper jam message.",
+    "expected": {
+      "action": "recommend",
+      "category": "Hardware",
+      "subcategory": "Paper jam",
+      "priority": "P3",
+      "relevant_ids": [
+        "H107"
+      ]
+    }
+  },
+  {
+    "id": "Q108",
+    "service": "Printing",
+    "title": "Printer ready but nothing arrives",
+    "description": "All my documents are waiting and the print queue says paused.",
+    "expected": {
+      "action": "recommend",
+      "category": "Application",
+      "subcategory": "Queue paused",
+      "priority": "P3",
+      "relevant_ids": [
+        "H108"
+      ]
+    }
+  },
+  {
+    "id": "Q109",
+    "service": "Payroll",
+    "title": "Payroll isn't working",
+    "description": "I have no error message or information about other users.",
+    "expected": {
+      "action": "clarify",
+      "relevant_ids": []
+    }
+  },
+  {
+    "id": "Q110",
+    "service": "VPN",
+    "title": "VPN says expired certificate but only hostname lookups fail",
+    "description": "The VPN tunnel is connected and IPs work, yet the client also reports an expired certificate.",
+    "expected": {
+      "action": "clarify",
+      "relevant_ids": []
+    }
+  }
+]
