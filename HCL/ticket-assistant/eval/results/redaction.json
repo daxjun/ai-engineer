@@ -1,0 +1,26 @@
+{
+  "planted": 245,
+  "found": 245,
+  "recall": 1.0,
+  "by_type": {
+    "phone": {
+      "planted": 56,
+      "found": 56
+    },
+    "email": {
+      "planted": 58,
+      "found": 58
+    },
+    "ipv4": {
+      "planted": 65,
+      "found": 65
+    },
+    "employee_id": {
+      "planted": 66,
+      "found": 66
+    }
+  },
+  "tickets_without_pii_but_redacted": 0,
+  "tickets_with_free_form_names_left_unredacted": 497,
+  "note": "Free-form personal names (e.g. sign-offs) are outside the regex scope and remain in the text."
+}

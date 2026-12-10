@@ -1,0 +1,321 @@
+{
+  "n_test": 149,
+  "fields": {
+    "category": {
+      "macro_f1": 0.9665,
+      "accuracy": 0.9732,
+      "confusion": {
+        "labels": [
+          "Access",
+          "Application",
+          "Email & Collaboration",
+          "General / Service request",
+          "Hardware",
+          "Infrastructure & Config",
+          "Network"
+        ],
+        "matrix": [
+          [
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            15,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            29,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            18,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0,
+            25,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            26
+          ]
+        ]
+      },
+      "ece": 0.1026,
+      "reliability": [
+        {
+          "bin": "0.2-0.3",
+          "n": 1,
+          "mean_conf": 0.291,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.3-0.4",
+          "n": 3,
+          "mean_conf": 0.354,
+          "accuracy": 0.667
+        },
+        {
+          "bin": "0.4-0.5",
+          "n": 1,
+          "mean_conf": 0.474,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.5-0.6",
+          "n": 1,
+          "mean_conf": 0.584,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.6-0.7",
+          "n": 3,
+          "mean_conf": 0.666,
+          "accuracy": 0.333
+        },
+        {
+          "bin": "0.7-0.8",
+          "n": 6,
+          "mean_conf": 0.762,
+          "accuracy": 0.833
+        },
+        {
+          "bin": "0.8-0.9",
+          "n": 36,
+          "mean_conf": 0.86,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.9-1.0",
+          "n": 98,
+          "mean_conf": 0.936,
+          "accuracy": 1.0
+        }
+      ]
+    },
+    "subcategory": {
+      "macro_f1": 0.959,
+      "accuracy": 0.9597,
+      "ece": 0.255,
+      "reliability": [
+        {
+          "bin": "0.0-0.1",
+          "n": 1,
+          "mean_conf": 0.078,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.1-0.2",
+          "n": 2,
+          "mean_conf": 0.14,
+          "accuracy": 0.5
+        },
+        {
+          "bin": "0.2-0.3",
+          "n": 4,
+          "mean_conf": 0.259,
+          "accuracy": 0.5
+        },
+        {
+          "bin": "0.3-0.4",
+          "n": 5,
+          "mean_conf": 0.329,
+          "accuracy": 0.8
+        },
+        {
+          "bin": "0.4-0.5",
+          "n": 3,
+          "mean_conf": 0.444,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.5-0.6",
+          "n": 3,
+          "mean_conf": 0.553,
+          "accuracy": 0.667
+        },
+        {
+          "bin": "0.6-0.7",
+          "n": 17,
+          "mean_conf": 0.653,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.7-0.8",
+          "n": 89,
+          "mean_conf": 0.76,
+          "accuracy": 0.989
+        },
+        {
+          "bin": "0.8-0.9",
+          "n": 25,
+          "mean_conf": 0.809,
+          "accuracy": 1.0
+        }
+      ]
+    },
+    "priority": {
+      "macro_f1": 0.7391,
+      "accuracy": 0.7315,
+      "confusion": {
+        "labels": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            17,
+            8,
+            0
+          ],
+          [
+            0,
+            14,
+            49,
+            4
+          ],
+          [
+            0,
+            2,
+            7,
+            28
+          ]
+        ]
+      },
+      "ece": 0.1135,
+      "reliability": [
+        {
+          "bin": "0.3-0.4",
+          "n": 2,
+          "mean_conf": 0.393,
+          "accuracy": 0.0
+        },
+        {
+          "bin": "0.4-0.5",
+          "n": 15,
+          "mean_conf": 0.471,
+          "accuracy": 0.333
+        },
+        {
+          "bin": "0.5-0.6",
+          "n": 36,
+          "mean_conf": 0.555,
+          "accuracy": 0.667
+        },
+        {
+          "bin": "0.6-0.7",
+          "n": 48,
+          "mean_conf": 0.648,
+          "accuracy": 0.771
+        },
+        {
+          "bin": "0.7-0.8",
+          "n": 22,
+          "mean_conf": 0.751,
+          "accuracy": 0.818
+        },
+        {
+          "bin": "0.8-0.9",
+          "n": 22,
+          "mean_conf": 0.848,
+          "accuracy": 0.955
+        },
+        {
+          "bin": "0.9-1.0",
+          "n": 4,
+          "mean_conf": 0.911,
+          "accuracy": 1.0
+        }
+      ]
+    }
+  },
+  "p1": {
+    "n": 15,
+    "recalled": 15,
+    "missed_as": {
+      "P2": 0,
+      "P3": 0,
+      "P4": 0
+    },
+    "false_p1": 5,
+    "misses": []
+  },
+  "category_errors": [
+    {
+      "ticket_id": "INC-0851",
+      "title": "Payments integration calls to vendor failing",
+      "true": "Application",
+      "predicted": "Network",
+      "confidence": 0.7994
+    },
+    {
+      "ticket_id": "INC-0947",
+      "title": "Finance shared drive error for everyone",
+      "true": "Infrastructure & Config",
+      "predicted": "Access",
+      "confidence": 0.6891
+    },
+    {
+      "ticket_id": "INC-0978",
+      "title": "Security warning: certificate name mismatch",
+      "true": "Infrastructure & Config",
+      "predicted": "Application",
+      "confidence": 0.6108
+    },
+    {
+      "ticket_id": "INC-0995",
+      "title": "everything slow",
+      "true": "General / Service request",
+      "predicted": "Application",
+      "confidence": 0.3921
+    }
+  ]
+}
