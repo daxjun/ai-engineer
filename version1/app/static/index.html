@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TicketLens · IT Ticket Analysis & Resolution Assistant</title>
+<style>
+:root{
+  --bg:#f4f5f7;--panel:#fff;--ink:#16202c;--muted:#5d6b7a;--line:#dde2e8;--brand:#1f4fd8;--brand-soft:#e8eefc;
+  --high:#127a46;--high-bg:#e3f5ea;--med:#9a6400;--med-bg:#fdf3dc;--low:#b42318;--low-bg:#fde8e6;
+  --dup:#6d28d9;--dup-bg:#efe7fd;--radius:10px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:20px;padding:12px 24px;background:#0f1b2d;color:#fff}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+header h1 span{color:#8fb0ff;font-weight:500}
+header .sub{color:#9fb0c6;font-size:12px}
+header .right{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:#c8d3e1}
+header select{background:#1b2a42;color:#fff;border:1px solid #2f4466;border-radius:6px;padding:4px 6px}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+nav button.active{color:var(--brand);border-bottom-color:var(--brand)}
+main{padding:20px 24px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{border:0;border-radius:7px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+.btn.secondary{background:var(--brand-soft);color:var(--brand)}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:5px 9px;font-weight:500;font-size:12px}
+.btn:disabled{opacity:.5}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.samples button{font-size:11.5px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:#fafbfc;cursor:pointer}
+.banner{border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;border:1px solid}
+.banner.HIGH{background:var(--high-bg);border-color:#b7e2c8;color:var(--high)}
+.banner.MEDIUM{background:var(--med-bg);border-color:#f0d9a0;color:var(--med)}
+.banner.LOW{background:var(--low-bg);border-color:#f4c1bb;color:var(--low)}
+.banner .big{font-size:18px;font-weight:700}
+.banner ul{margin:6px 0 0 18px;padding:0;color:var(--ink)}
+.comp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.comp div{font-size:11px;color:var(--muted)}
+.bar{height:6px;background:#e7eaee;border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--brand)}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kv .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.kv .v{font-size:15px;font-weight:650}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef1f5;font-size:11.5px;margin:2px 4px 2px 0}
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700}
+.badge.DUPLICATE{background:var(--dup-bg);color:var(--dup)}
+.badge.RECURRING{background:#fff1e0;color:#a14d00}
+.badge.RELATED{background:var(--brand-soft);color:var(--brand)}
+.badge.WEAK{background:#eef0f2;color:var(--muted)}
+.badge.kb{background:#e0f2f1;color:#0f766e}
+.badge.ticket{background:#eef1f5;color:#334}
+.path{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.path.top{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.path.withheld{opacity:.75;border-style:dashed}
+.path h3{margin:0 0 6px;font-size:15px}
+.path ol{margin:8px 0 8px 18px;padding:0}
+.meta{font-size:12px;color:var(--muted)}
+.ev{border-top:1px solid var(--line);padding:8px 0;font-size:12.5px;display:grid;grid-template-columns:1fr auto;gap:8px}
+.ev .ex{color:#2b3846;margin:3px 0}
+.ev .why{color:var(--muted);font-style:italic}
+.fb{display:flex;gap:4px;align-items:start}
+.fb button{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:11px;padding:3px 6px;cursor:pointer}
+.fb button.on{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--line);padding:6px}
+td{border-bottom:1px solid #eef0f3;padding:7px 6px;vertical-align:top}
+td .why{color:var(--muted);font-size:11.5px}
+.mono{font-family:var(--mono);font-size:12px}
+.notice{font-size:12px;padding:8px 10px;border-radius:7px;background:#f1f4f8;color:#3b4a5a;margin-bottom:10px}
+.hidden{display:none}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.stat .n{font-size:26px;font-weight:750}
+.stat .l{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:60px 0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+.compare{display:flex;gap:18px;align-items:flex-end;height:160px;padding:10px 0}
+.compare .col{flex:1;text-align:center}
+.compare .b{background:var(--brand);border-radius:6px 6px 0 0;margin:0 auto;width:60%}
+.compare .b.base{background:#9aa6b4}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.stat{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>TicketLens <span>· IT Ticket Analysis & Resolution Assistant</span></h1>
+  <div class="sub">Classify · find similar cases · recommend evidence-backed fixes · measure MTTR</div></div>
+  <div class="right">Signed in as
+    <select id="role" title="Role controls access to confidential (HR/Payroll) tickets">
+      <option value="L1_analyst">L1 analyst</option><option value="L2_analyst">L2 analyst</option><option value="admin">admin</option>
+    </select>
+  </div>
+</header>
+<nav>
+  <button class="active" data-tab="analyze">Analyze ticket</button>
+  <button data-tab="search">Search history</button>
+  <button data-tab="dash">MTTR & audit</button>
+</nav>
+<main>
+<!-- ANALYZE -->
+<section id="tab-analyze">
+ <div class="grid">
+  <div>
+   <div class="panel">
+    <h2>Incoming ticket</h2>
+    <label>Title</label><input id="title" placeholder="e.g. VPN keeps disconnecting">
+    <label>Description</label><textarea id="desc" placeholder="Symptoms, error messages, who is affected..."></textarea>
+    <div class="row">
+      <div><label>Affected service</label><input id="service" list="svc-list" placeholder="optional"><datalist id="svc-list"></datalist></div>
+      <div><label>Environment</label><select id="env"><option>Production</option><option>UAT</option><option>Dev</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>ITSM ticket ref</label><input id="ref" placeholder="INC0012345"></div>
+      <div><label>Opened at</label><input id="created" type="datetime-local"></div>
+    </div>
+    <details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Retrieval filters (FR-07)</summary>
+      <div class="row"><div><label>Application</label><select id="af-application"></select></div><div><label>Category</label><select id="af-category"></select></div></div>
+      <div class="row"><div><label>Status</label><select id="af-status"></select></div><div><label>Assignment group</label><select id="af-assignment_group"></select></div></div>
+      <div class="row"><div><label>From</label><input type="date" id="af-date_from"></div><div><label>To</label><input type="date" id="af-date_to"></div></div>
+    </details>
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn" id="go">Analyze</button><button class="btn secondary" id="clear">Clear</button></div>
+    <div class="meta" style="margin-top:12px">Try a sample:</div>
+    <div class="samples" id="samples"></div>
+   </div>
+   <div class="panel hidden" id="resolve-panel">
+    <h2>Close the loop (FR-08 / FR-09)</h2>
+    <label>Reviewer decision</label>
+    <select id="decision"><option value="accepted">Accepted recommendation</option><option value="modified">Modified recommendation</option><option value="rejected">Rejected – resolved differently</option><option value="escalated">Escalated</option></select>
+    <label>Path used</label><select id="path-used"></select>
+    <label>Notes</label><input id="notes" placeholder="what was actually done">
+    <div style="margin-top:10px"><button class="btn" id="resolve">Record resolution</button> <span id="resolve-msg" class="meta"></span></div>
+   </div>
+  </div>
+  <div id="results"><div class="panel empty">Enter a ticket or pick a sample to see classification, similar cases and an evidence-backed recommendation.</div></div>
+ </div>
+</section>
+
+<!-- SEARCH -->
+<section id="tab-search" class="hidden">
+ <div class="panel">
+  <h2>Search historical tickets (FR-07)</h2>
+  <div class="row">
+   <div style="flex:3"><label>Query</label><input id="sq" placeholder="symptoms, error code, service… (empty = browse by filters)"></div>
+   <div><label>Application</label><select id="sf-application"></select></div>
+   <div><label>Category</label><select id="sf-category"></select></div>
+  </div>
+  <div class="row">
+   <div><label>Status</label><select id="sf-status"></select></div>
+   <div><label>Assignment group</label><select id="sf-assignment_group"></select></div>
+   <div><label>Environment</label><select id="sf-environment"></select></div>
+   <div><label>Priority</label><select id="sf-priority"></select></div>
+   <div><label>From</label><input type="date" id="sf-date_from"></div>
+   <div><label>To</label><input type="date" id="sf-date_to"></div>
+  </div>
+  <div style="margin-top:12px"><button class="btn" id="sgo">Search</button></div>
+ </div>
+ <div class="panel" id="sresults"></div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="tab-dash" class="hidden">
+ <div id="dash"></div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const role = () => $("#role").value;
+const pct = x => Math.round((x||0)*100) + "%";
+let META = null, CURRENT = null;
+
+const SAMPLES = [
+ {k:"VPN outage", title:"Nobody in my team can connect to VPN", desc:"Since 9am VPN refuses connections, error says maximum sessions reached. About 10 people in my team have the same problem. Customers are impacted.", service:"GlobalProtect VPN"},
+ {k:"Outlook password loop (keyword trap)", title:"Outlook password prompt keeps coming back", desc:"Outlook keeps asking for my password even though it is correct and emails are not syncing. Only I am affected. Contact me at asha.verma@example-corp.com", service:"Outlook"},
+ {k:"SSO / SAML", title:"Workday login broken via SSO", desc:"When I click login, Workday redirects back with SAML response signature invalid. Everyone in finance gets the same error.", service:"Workday"},
+ {k:"DB slowness", title:"SAP extremely slow at month end", desc:"Saving a purchase order in SAP times out with database timeout. The entire finance department is impacted, deadline today.", service:"SAP ERP"},
+ {k:"Payroll (confidential)", title:"Payroll Portal down 503", desc:"Payroll Portal returns 503 service unavailable since the release last night. All users across the company are affected and the payroll run is blocked.", service:"Payroll Portal"},
+ {k:"Vague", title:"Help", desc:"It doesn't work.", service:""},
+ {k:"Multiple issues", title:"Everything broken", desc:"Printer not printing, VPN disconnects, Outlook keeps asking password and laptop blue screen.", service:""},
+];
+
+async function api(path, opts={}) {
+  const r = await fetch(path, {...opts, headers:{"Content-Type":"application/json","X-Role":role(),...(opts.headers||{})}});
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+  return r.json();
+}
+
+function fillSelect(el, vals){ el.innerHTML = `<option value="">Any</option>` + vals.map(v=>`<option>${esc(v)}</option>`).join(""); }
+
+async function init(){
+  META = await api("/api/meta");
+  for (const f of ["application","category","status","assignment_group"]) fillSelect($("#af-"+f), META.filters[f]);
+  for (const f of ["application","category","status","assignment_group","environment","priority"]) fillSelect($("#sf-"+f), META.filters[f]);
+  $("#svc-list").innerHTML = META.filters.application.map(v=>`<option value="${esc(v)}">`).join("");
+  $("#samples").innerHTML = SAMPLES.map((s,i)=>`<button data-i="${i}">${esc(s.k)}</button>`).join("");
+  $("#samples").onclick = e => { const s = SAMPLES[e.target.dataset.i]; if(!s) return;
+    $("#title").value=s.title; $("#desc").value=s.desc; $("#service").value=s.service; analyze(); };
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+  for (const t of ["analyze","search","dash"]) $("#tab-"+t).classList.toggle("hidden", t!==b.dataset.tab);
+  if (b.dataset.tab==="dash") loadDash();
+});
+
+$("#go").onclick = analyze;
+$("#clear").onclick = () => { for (const id of ["title","desc","service","ref","created"]) $("#"+id).value=""; };
+
+async function analyze(){
+  const btn = $("#go"); btn.disabled = true; btn.innerHTML = `<span class="spin"></span> Analyzing`;
+  const filters = {}; for (const f of ["application","category","status","assignment_group","date_from","date_to"]) { const v=$("#af-"+f).value; if(v) filters[f]=v; }
+  const created = $("#created").value ? $("#created").value + ":00" : null;
+  try {
+    CURRENT = await api("/api/analyze", {method:"POST", body: JSON.stringify({title:$("#title").value, description:$("#desc").value,
+      service:$("#service").value, environment:$("#env").value, ticket_ref:$("#ref").value||null, created_at:created, filters})});
+    render(CURRENT);
+  } catch(e){ $("#results").innerHTML = `<div class="panel">Error: ${esc(e.message)}</div>`; }
+  btn.disabled=false; btn.textContent="Analyze";
+}
+
+function fbButtons(type, id){
+  return `<span class="fb" data-type="${type}" data-id="${esc(id)}">
+    <button data-v="useful" title="Useful">👍 useful</button><button data-v="incorrect" title="Incorrect">✗ incorrect</button><button data-v="unresolved" title="Did not resolve">… unresolved</button></span>`;
+}
+
+function render(r){
+  const c = r.confidence, cls = r.classification, paths = r.recommendation.paths;
+  const actionText = {RECOMMEND:"Recommend – apply top resolution path", RECOMMEND_WITH_REVIEW:"Recommend with review – verify evidence before applying",
+    ESCALATE:"Escalate – evidence too weak for a recommendation", CLARIFY:"Clarify – ask the user for more detail"}[c.action];
+  let h = `<div class="banner ${c.level}">
+    <div class="big">${c.level} confidence · ${pct(c.score)}</div><div><b>${esc(actionText)}</b></div>
+    ${c.reasons.length?`<ul>${c.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    ${c.escalation?`<div style="margin-top:8px;color:var(--ink)"><b>Route to:</b> ${esc(c.escalation.route_to)} — ${esc(c.escalation.note)}</div>`:""}
+    ${c.clarifying_questions.length?`<div style="margin-top:8px;color:var(--ink)"><b>Ask the requester:</b><ul>${c.clarifying_questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></div>`:""}
+    <div class="comp">${Object.entries(c.components).map(([k,v])=>`<div>${k.replace(/_/g," ")} ${pct(v)}<div class="bar"><i style="width:${pct(v)}"></i></div></div>`).join("")}</div>
+  </div>`;
+  const notes = [];
+  if (r.pii_redacted.length) notes.push(`🔒 Redacted before processing: ${r.pii_redacted.join(", ")}`);
+  if (r.hidden_restricted_matches) notes.push(`🔐 ${r.hidden_restricted_matches} confidential ticket(s) hidden for role <b>${esc(role())}</b>`);
+  if (r.duplicates.length) notes.push(`⚠️ Possible duplicate of live incident: ${r.duplicates.map(esc).join(", ")} – consider linking instead of working separately`);
+  notes.push(`Analysis #${r.analysis_id} · ${r.latency_ms} ms · logged to audit trail`);
+  h += notes.map(n=>`<div class="notice">${n}</div>`).join("");
+
+  h += `<div class="panel"><h2>Classification (FR-01)</h2><div class="kv">
+    <div><div class="k">Category</div><div class="v">${esc(cls.category)}</div><div class="bar"><i style="width:${pct(cls.category_confidence)}"></i></div><div class="meta">${pct(cls.category_confidence)}</div></div>
+    <div><div class="k">Subcategory</div><div class="v">${esc(cls.subcategory)}</div><div class="bar"><i style="width:${pct(cls.subcategory_confidence)}"></i></div><div class="meta">${pct(cls.subcategory_confidence)}</div></div>
+    <div><div class="k">Priority</div><div class="v">${esc(cls.priority)}</div><div class="bar"><i style="width:${pct(cls.priority_confidence)}"></i></div><div class="meta">${pct(cls.priority_confidence)}</div></div></div>
+    <div style="margin-top:10px" class="meta">Driven by: ${cls.explanation_terms.map(t=>`<span class="chip">${esc(t)}</span>`).join("")||"–"}</div>
+    <div class="meta">Alternatives: ${cls.alternatives.map(a=>`${esc(a.subcategory)} (${pct(a.p)})`).join(" · ")}</div>
+    <div style="margin-top:8px">${fbButtons("classification", cls.subcategory)}</div></div>`;
+
+  if (r.llm_summary && r.llm_summary.text) h += `<div class="panel"><h2>AI resolution note (grounded, cites evidence)</h2><div style="white-space:pre-wrap">${esc(r.llm_summary.text)}</div></div>`;
+
+  h += `<div class="panel"><h2>Recommended resolution paths (FR-03 / FR-04)</h2>`;
+  if (!paths.length) h += `<div class="meta">No resolved ticket or approved KB article supports a resolution. Follow the escalation path above.</div>`;
+  paths.forEach((p,i)=>{
+    h += `<div class="path ${i===0&&!p.withheld?"top":""} ${p.withheld?"withheld":""}">
+      ${p.withheld?`<div class="badge WEAK" style="margin-bottom:6px">REFERENCE ONLY – low confidence</div>`:""}
+      <h3>${esc(p.path_id)} · ${esc(p.summary)}</h3>
+      <div class="meta">Supported by ${p.support_count} resolved ticket(s)${p.kb_id?` + ${esc(p.kb_id)}`:""} · evidence share ${pct(p.support_share)} · best match ${p.top_similarity}
+        ${p.avg_historical_resolution_hours!=null?` · historically resolved in ~${p.avg_historical_resolution_hours}h`:""} · route: ${esc(p.assignment_group)}</div>
+      <ol>${p.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+      <div style="margin:6px 0">${fbButtons("recommendation", p.path_id)}</div>
+      ${p.evidence.map(e=>`<div class="ev"><div><span class="badge ${e.source_type}">${e.source_type.toUpperCase()}</span> <b class="mono">${esc(e.source_id)}</b> ${esc(e.title)}
+        ${e.match_type?` <span class="badge ${e.match_type}">${e.match_type}</span>`:""} <span class="meta">sim ${e.similarity}</span>
+        ${e.symptom_excerpt?`<div class="ex">Symptoms: “${esc(e.symptom_excerpt)}”</div>`:""}
+        <div class="ex">Fix: “${esc(e.excerpt)}”</div><div class="why">Why: ${esc(e.reason)}</div></div>
+        <div>${fbButtons("evidence", e.source_id)}</div></div>`).join("")}
+    </div>`;
+  });
+  h += `</div>`;
+
+  h += `<div class="panel"><h2>Similar & duplicate tickets (FR-02)</h2><table><tr><th>Ticket</th><th>Match</th><th>Score<br><span style="text-transform:none">lex / sem</span></th><th>Service · status</th><th>Why it matched</th><th>Feedback</th></tr>
+    ${r.similar_tickets.map(m=>`<tr><td><b class="mono">${esc(m.ticket_id)}</b>${m.confidential?" 🔐":""}<br>${esc(m.title)}<div class="why">${esc(m.subcategory)} · ${esc(m.priority)} · ${esc(m.created_at.slice(0,10))}</div></td>
+      <td><span class="badge ${m.match_type}">${m.match_type}</span></td><td><b>${m.score}</b><div class="why">${m.lexical} / ${m.semantic}</div></td>
+      <td>${esc(m.service)}<div class="why">${esc(m.status)} · ${esc(m.assignment_group)}</div></td>
+      <td class="why">${m.reasons.map(esc).join("<br>")}</td><td>${fbButtons("match", m.ticket_id)}</td></tr>`).join("")}</table></div>`;
+
+  $("#results").innerHTML = h;
+  $("#resolve-panel").classList.remove("hidden");
+  $("#path-used").innerHTML = paths.map(p=>`<option value="${p.path_id}">${p.path_id} – ${esc(p.summary.slice(0,50))}</option>`).join("") + `<option value="other">Other / manual fix</option>`;
+  $("#resolve-msg").textContent = "";
+}
+
+$("#results").addEventListener("click", async e => {
+  const b = e.target.closest(".fb button"); if (!b || !CURRENT) return;
+  const g = b.parentElement;
+  await api("/api/feedback", {method:"POST", body: JSON.stringify({analysis_id: CURRENT.analysis_id, target_type: g.dataset.type, target_id: g.dataset.id, verdict: b.dataset.v, reviewer: role()})});
+  g.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+});
+
+$("#resolve").onclick = async () => {
+  if (!CURRENT) return;
+  await api("/api/resolve", {method:"POST", body: JSON.stringify({analysis_id: CURRENT.analysis_id, decision: $("#decision").value, path_used: $("#path-used").value, notes: $("#notes").value, reviewer: role()})});
+  $("#resolve-msg").textContent = "✓ Recorded with resolution timestamp";
+};
+
+$("#sgo").onclick = doSearch; $("#sq").addEventListener("keydown", e=>{ if(e.key==="Enter") doSearch(); });
+async function doSearch(){
+  const p = new URLSearchParams({q: $("#sq").value});
+  for (const f of ["application","category","status","assignment_group","environment","priority","date_from","date_to"]) { const v=$("#sf-"+f).value; if(v) p.set(f,v); }
+  const r = await api("/api/search?"+p);
+  $("#sresults").innerHTML = `<div class="meta" style="margin-bottom:8px">${r.results.length} result(s)${r.hidden_restricted?` · ${r.hidden_restricted} confidential hidden for your role`:""}</div>
+   <table><tr><th>Ticket</th><th>Category</th><th>Service / env</th><th>Status</th><th>Created</th><th>Score</th><th>Resolution</th></tr>
+   ${r.results.map(m=>`<tr><td><b class="mono">${esc(m.ticket_id)}</b><br>${esc(m.title)}<div class="why">${esc(m.excerpt)}</div></td><td>${esc(m.category)}<div class="why">${esc(m.subcategory)} · ${esc(m.priority)}</div></td>
+   <td>${esc(m.service)}<div class="why">${esc(m.environment)}</div></td><td>${esc(m.status)}<div class="why">${esc(m.assignment_group)}</div></td><td>${esc((m.created_at||"").slice(0,10))}</td>
+   <td>${m.score??"–"}</td><td class="why">${esc(m.resolution)}</td></tr>`).join("")}</table>`;
+}
+
+async function loadDash(){
+  const [m, audit] = await Promise.all([api("/api/metrics"), api("/api/audit?limit=30")]);
+  const ev = m.evaluation, base = m.baseline_mttr.overall_hours;
+  const sim = ev ? ev.mttr.assisted_mttr_hours : null;
+  const mx = Math.max(base, sim||0);
+  let h = `<div class="stat">
+    <div class="card"><div class="l">Manual MTTR (all historical tickets)</div><div class="n">${base}h</div><div class="l">${m.baseline_mttr.n} resolved tickets</div></div>
+    <div class="card"><div class="l">Assisted MTTR (replay simulation)</div><div class="n">${sim!=null?sim+"h":"run eval"}</div><div class="l">${ev?`${ev.mttr.reduction_pct}% reduction`:"python scripts/evaluate.py"}</div></div>
+    <div class="card"><div class="l">Analyses logged</div><div class="n">${m.live.analyses}</div><div class="l">${m.live.live_resolved_count} resolved via assistant${m.live.live_assisted_mttr_hours!=null?` · live MTTR ${m.live.live_assisted_mttr_hours<1?Math.round(m.live.live_assisted_mttr_hours*60)+" min":m.live.live_assisted_mttr_hours+"h"}`:""}</div></div>
+    <div class="card"><div class="l">Classification accuracy (test)</div><div class="n">${ev?pct(ev.classification.subcategory.accuracy):"–"}</div><div class="l">${ev?`category ${pct(ev.classification.category.accuracy)} · priority ${pct(ev.classification.priority.accuracy)}`:""}</div></div>
+  </div>`;
+  if (ev) h += `<div class="panel" style="margin-top:16px"><h2>MTTR: manual vs assisted (FR-09)</h2>
+    <div class="compare"><div class="col"><div class="b base" style="height:${120*ev.mttr.baseline_mttr_hours/mx}px"></div><b>${ev.mttr.baseline_mttr_hours}h</b><div class="meta">Manual baseline (same test tickets)</div></div>
+    <div class="col"><div class="b" style="height:${120*ev.mttr.assisted_mttr_hours/mx}px"></div><b>${ev.mttr.assisted_mttr_hours}h</b><div class="meta">With assistant</div></div></div>
+    <div class="meta">${esc(ev.mttr.method)}</div></div>
+    <div class="panel"><h2>Retrieval & fallback quality</h2><table><tr><th>Mode</th><th>P@5 (same root cause)</th><th>MRR</th><th>nDCG@5</th><th>Duplicate hit@3</th></tr>
+    ${Object.entries(ev.retrieval).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.precision_at_5}</td><td>${v.mrr}</td><td>${v.ndcg_at_5}</td><td>${v.duplicate_hit_at_3}</td></tr>`).join("")}</table>
+    <div class="meta" style="margin-top:8px">Fallback: ${ev.fallback.adversarial_flagged}/${ev.fallback.adversarial_total} adversarial tickets correctly flagged LOW/CLARIFY; ${pct(ev.fallback.false_escalation_rate)} of normal tickets escalated.</div></div>`;
+  h += `<div class="panel" style="margin-top:16px"><h2>Audit trail (FR-08) <a class="btn ghost" style="float:right;text-decoration:none" href="/api/audit/export?format=csv">Export CSV</a><a class="btn ghost" style="float:right;margin-right:6px;text-decoration:none" href="/api/audit/export?format=json">JSON</a></h2>
+    <table><tr><th>#</th><th>Analyzed</th><th>Role</th><th>Input</th><th>Prediction</th><th>Confidence</th><th>Top evidence</th><th>Decision</th><th>Feedback</th></tr>
+    ${audit.map(a=>`<tr><td>${a.id}</td><td class="mono">${esc(a.analyzed_at.replace("T"," "))}</td><td>${esc(a.role)}</td><td>${esc(a.input.title)}</td>
+      <td>${esc(a.classification.subcategory)}<div class="why">${esc(a.classification.priority)}</div></td><td>${esc(a.confidence.level)} ${pct(a.confidence.score)}</td>
+      <td class="mono">${a.evidence.slice(0,3).map(e=>esc(e.ticket_id)).join(" ")}</td><td>${esc(a.reviewer_decision||"open")}</td>
+      <td>${a.feedback.map(f=>`<span class="chip">${esc(f.target_type)}:${esc(f.verdict)}</span>`).join("")}</td></tr>`).join("")}</table></div>`;
+  $("#dash").innerHTML = h;
+}
+init();
+</script>
+</body>
+</html>

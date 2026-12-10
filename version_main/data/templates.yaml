@@ -1,0 +1,1620 @@
+# Owner: A. Source of truth for the synthetic dataset.
+#
+# templates:        50 root causes. 18 paraphrased tickets each = 900 tickets.
+# hard_negatives:   50 tickets that share keywords with a template but have a
+#                   different root cause (decoy_of = the template they imitate).
+# general_requests: 50 vague incidents and service requests (General category).
+#
+# Placeholders: {app} {error} {env} {dept} {site} {floor}
+# A segment in [square brackets] is dropped when the ticket omits the error code,
+# so wording stays natural with or without it.
+# kb.steps are imperative; generate.py turns them into past-tense resolution notes.
+
+pools:
+  greetings: ["Hi team,", "Hello,", "Hi IT,", "Hey,", "Dear Support,", "Hi there,", "", "Good morning,", "hi", "Hello IT team,", ""]
+  signoffs: ["Thanks,\n{name}", "Regards,\n{name}", "Thanks", "Cheers, {name}", "", "Thank you,\n{name} ({dept})", "Thx", "Best,\n{name}", ""]
+  names: ["Priya", "Rahul", "Ananya", "Vikram", "Sneha", "Arjun", "Meera", "Karthik", "Divya", "Rohan", "Fatima", "John", "Sarah", "Wei", "Lukas", "Aisha", "Nikhil", "Deepa", "Tom", "Neha", "Sanjay", "Lakshmi", "Omar", "Elena"]
+  depts: ["Finance", "HR", "Sales", "Procurement", "Marketing", "Engineering", "Customer Support", "Legal", "Operations", "Supply Chain"]
+  sites: ["Bengaluru", "Pune", "Chennai", "Noida", "Hyderabad", "London", "Frankfurt", "Singapore"]
+  floors: ["2nd floor", "4th floor", "finance area", "reception", "3rd floor east wing"]
+  error_fillers: ["an error", "some error", "an error message", "a weird error"]
+  tried_forms: ["I already {t}.", "Tried {t} but no luck.", "I have {t} and {t2}, still the same.", "{T} didn't help.", "Already {t}, same issue."]
+  impact_cues:
+    High:
+      - "It's not just me - the whole {dept} department is affected."
+      - "About {n} users across the {site} office are hitting this."
+      - "Customers can't complete orders because of this, it's a full outage for us."
+      - "This is affecting everyone in the {site} office."
+      - "Production is impacted for all users and we are losing revenue."
+      - "Hundreds of users are affected, it looks like an outage."
+    Medium:
+      - "My whole team ({n2} people) has the same problem."
+      - "A few people in {dept} are seeing it too."
+      - "It's degraded for our team - works sometimes but very slow."
+      - "The {dept} team is blocked by this."
+      - "Our team of {n2} can't work properly."
+    Low:
+      - "It's only me as far as I know."
+      - "Just my machine, colleagues are fine."
+      - "I have a workaround for now ({wa})."
+      - "Only affects me, others around me are fine."
+      - ""
+  urgency_cues:
+    High:
+      - "I need this fixed ASAP."
+      - "This is blocking month-end close today."
+      - "We have a client demo in an hour."
+      - "Payroll has to run by 3pm today."
+      - "Urgent - business critical."
+      - "Please treat as urgent, deadline is in two hours."
+    Medium:
+      - "Would be good to get this sorted today."
+      - "I have a deadline end of day."
+      - "Need it working by tomorrow morning."
+      - "Please look at it today if possible."
+    Low:
+      - "No rush, whenever someone is free."
+      - "Not urgent."
+      - "Can wait till next week."
+      - "Low priority, just flagging it."
+  workarounds: ["using my phone", "using the web version", "a colleague is covering", "working from another laptop", "doing it manually"]
+  frustration: ["This is the third time this week!!", "Really frustrating.", "Can someone please look at this properly this time.", "Seriously, again?"]
+  pii:
+    email: ["You can reach me at {first}.{last}@contoso.com.", "Please reply to {first}.{last}@contoso.com, not the shared inbox.", "cc my manager {mfirst}.{mlast}@contoso.com"]
+    phone: ["Call me on +91 9{d4} {d5}.", "My mobile is +91-9{d4}{d5}.", "Reach me at (415) {d3}-{d4} if needed.", "Phone: +44 7{d3} {d3} {d3}"]
+    employee_id: ["My employee ID is EMP-{d6}.", "Emp id: EMP{d6}", "(employee no. EMP-{d6})"]
+    ipv4: ["My laptop IP is 10.{o1}.{o2}.{o3}.", "The server is at 172.16.{o2}.{o3}.", "ipconfig shows 192.168.{o2}.{o3}."]
+  surnames: ["sharma", "iyer", "nair", "reddy", "patel", "menon", "singh", "khan", "smith", "chen", "mueller", "rao"]
+
+templates:
+  # ------------------------------------------------------------------ Access
+  - id: T01
+    cat: Access
+    sub: Password reset
+    service: Azure AD
+    apps: ["Self-service password reset portal"]
+    env: [Prod]
+    group: Identity L1
+    impacts: [Low]
+    errors: ["SSPR_009"]
+    titles: ["Can't reset my password through the self-service portal", "Password expired and SSPR won't let me reset", "Self service password reset error[ {error}]", "Locked out - password reset page says I can't reset"]
+    symptoms:
+      - "my password expired and the self-service reset page says I can't reset my password at this time[ ({error})]"
+      - "the password reset portal throws {error} and tells me to contact my admin"
+      - "I tried to reset my expired password myself but the reset page rejects me[ with {error}]"
+      - "the SSPR page keeps saying I'm not registered for password reset[, code {error}]"
+    details: ["I never set up the security questions or phone number when I joined.", "I got a new phone last month.", "I can still read mail on my phone because it was already signed in."]
+    tried: ["tried a different browser", "waited an hour and tried again", "restarted my laptop"]
+    short: "Self-service password reset fails[ with {error}] for the user's expired password."
+    long: "User's password has expired and the self-service password reset portal refuses the reset."
+    kb:
+      title: "Self-service password reset fails with SSPR_009 (user not registered)"
+      cause: "The user never registered authentication methods for SSPR, so the portal cannot verify their identity."
+      steps: ["Verify the user's identity with a call-back to their registered manager", "Reset the password in Entra ID with 'require change at next sign-in'", "Ask the user to register SSPR methods at aka.ms/ssprsetup"]
+
+  - id: T02
+    cat: Access
+    sub: Password reset
+    service: Active Directory
+    apps: ["Windows login"]
+    env: [Prod]
+    group: Identity L1
+    impacts: [Low]
+    errors: ["0xC0000234"]
+    titles: ["My account keeps getting locked out", "AD account locked out again[ ({error})]", "Account lockout every morning", "Keep getting locked out of Windows after password change"]
+    symptoms:
+      - "my account gets locked out every few hours even though I'm typing the right password"
+      - "every morning I can't log in to Windows because my account is locked[ with {error}]"
+      - "I reset my password two days ago and since then my AD account keeps locking itself"
+      - "Windows login says the account is locked out[, code {error}], it unlocks and then locks again an hour later"
+    details: ["I changed my password last week.", "My phone still has my work email set up.", "It happens even when I'm not using the laptop.", "Colleagues don't have this problem."]
+    tried: ["asked the service desk to unlock it twice", "restarted the laptop", "changed my password again"]
+    short: "AD account repeatedly locks out[ with {error}] after a recent password change."
+    long: "User's Active Directory account locks out repeatedly although the correct password is typed."
+    kb:
+      title: "Repeated AD account lockouts after a password change"
+      cause: "A device or app (usually a phone mail profile or a saved Wi-Fi or drive credential) keeps retrying the old password."
+      steps: ["Find the lockout source in the domain controller security log (Event ID 4740, caller computer)", "Remove or update the saved old password on the source device", "Unlock the account in Active Directory and monitor it for 24 hours"]
+
+  - id: T03
+    cat: Access
+    sub: MFA
+    service: Azure AD
+    apps: ["Microsoft Authenticator"]
+    env: [Prod]
+    group: Identity L1
+    impacts: [Low]
+    errors: []
+    titles: ["Not getting MFA prompts on my new phone", "Authenticator app not receiving sign-in requests", "MFA approval never arrives after phone change", "Can't approve sign-in - switched phones"]
+    symptoms:
+      - "I got a new phone and now the Microsoft Authenticator approvals never show up"
+      - "since I moved to a new phone I don't get any MFA notification when I sign in"
+      - "the sign-in page says approve the request on your app but nothing comes to my phone"
+      - "MFA push notifications stopped after I changed my mobile"
+    details: ["The old phone was factory reset already.", "I installed Authenticator on the new phone and signed in.", "The SMS option is not shown either."]
+    tried: ["reinstalled the Authenticator app", "turned notifications on", "restarted the phone"]
+    short: "MFA approvals are not received on the user's new phone."
+    long: "User changed phones and no longer receives Microsoft Authenticator sign-in approvals."
+    kb:
+      title: "MFA prompts not received after a phone change"
+      cause: "The Authenticator registration is still bound to the old device."
+      steps: ["Verify the user's identity with a call-back to their manager", "Require re-registration of MFA methods for the user in Entra ID", "Have the user register Authenticator on the new phone at aka.ms/mfasetup"]
+
+  - id: T04
+    cat: Access
+    sub: MFA
+    service: Azure AD
+    apps: ["Microsoft 365", "VPN portal"]
+    env: [Prod]
+    group: Identity L1
+    impacts: [Low, Medium]
+    errors: ["AADSTS50088"]
+    titles: ["MFA says limit on verification calls reached", "Can't get MFA code while travelling[ - {error}]", "Sign-in blocked: too many verification calls", "No SMS code for MFA while abroad"]
+    symptoms:
+      - "I'm travelling and the MFA phone call or SMS doesn't come through, now it says I've hit the limit on verification calls[ ({error})]"
+      - "after a few tries the sign-in page shows {error} and won't send more codes"
+      - "I can't sign in to {app} from abroad, the SMS codes never arrive and now calls are blocked"
+      - "MFA by phone stopped working on my trip[, the page says {error}]"
+    details: ["I'm in Singapore for a client visit this week.", "I only have SMS and phone call set up, no app.", "My colleagues with the app have no issue."]
+    tried: ["tried again after 30 minutes", "switched to hotel Wi-Fi", "restarted the phone"]
+    short: "MFA blocked by the verification-call limit[ ({error})] while the user is travelling."
+    long: "User cannot complete MFA while travelling because SMS and voice codes fail and the call limit is reached."
+    kb:
+      title: "MFA verification call or SMS limit reached (AADSTS50088)"
+      cause: "Repeated SMS and voice attempts hit the telecom throttle, and roaming networks often drop the codes."
+      steps: ["Issue a Temporary Access Pass in Entra ID after verifying the user's identity", "Have the user register the Microsoft Authenticator app as the default method", "Remove the throttled phone method if it keeps failing"]
+
+  - id: T05
+    cat: Access
+    sub: SSO
+    service: Azure AD
+    apps: ["Microsoft 365", "Teams", "SharePoint"]
+    env: [Prod]
+    group: Endpoint L2
+    impacts: [Low, Medium]
+    errors: ["AADSTS53000"]
+    titles: ["Blocked from Office apps - device not compliant", "Sign-in error[ {error}] when opening {app}", "Sign in blocked: your device is required to be managed", "Can't access {app}, says device doesn't meet requirements"]
+    symptoms:
+      - "when I sign in to {app} I get 'You can't get there from here'[ with {error}]"
+      - "{app} says my device must be compliant to access this resource"
+      - "since yesterday {app} blocks me and says my device doesn't meet the organisation's requirements[ ({error})]"
+      - "access to {app} is blocked from my laptop, it worked last week"
+    details: ["Company Portal shows a warning on my laptop.", "It works on my phone.", "I recently had a Windows update."]
+    tried: ["restarted the laptop", "signed out and back in", "tried the web version"]
+    short: "{app} sign-in blocked by Conditional Access[ ({error})]; laptop reported non-compliant."
+    long: "User is blocked from {app} by Conditional Access because the laptop is reported as non-compliant."
+    kb:
+      title: "Conditional Access blocks sign-in: device not compliant (AADSTS53000)"
+      cause: "The Intune compliance state is stale or a compliance policy (OS version, BitLocker) is failing."
+      steps: ["Check the device's compliance status in Intune and note the failing policy", "Sync the device from Company Portal and install pending updates", "Re-evaluate compliance and have the user sign in again"]
+
+  - id: T06
+    cat: Access
+    sub: SSO
+    service: Azure AD
+    apps: ["Salesforce"]
+    env: [Prod]
+    group: Identity L2
+    impacts: [High, Medium]
+    errors: ["Signature Invalid"]
+    titles: ["Salesforce SSO login broken for everyone", "Can't log into Salesforce - single sign-on error", "Salesforce says issue with single sign-on", "SSO to Salesforce failing since this morning"]
+    symptoms:
+      - "Salesforce shows 'We can't log you in because of an issue with single sign-on'[ and login history says {error}]"
+      - "nobody on our team can get into Salesforce through SSO since this morning"
+      - "clicking the Salesforce tile in My Apps gives a single sign-on error[: {error}]"
+      - "Salesforce SSO stopped working overnight, the error page mentions SAML"
+    details: ["Direct username and password login is disabled for us.", "Other SSO apps like Workday are fine.", "It started at around 8 am."]
+    tried: ["cleared cookies", "tried a different browser", "used incognito mode"]
+    short: "Salesforce SSO fails for users[ with SAML error '{error}']."
+    long: "Users cannot sign in to Salesforce through SSO and get a single sign-on error page."
+    kb:
+      title: "Salesforce SSO fails after an IdP signing-certificate rollover"
+      cause: "The Entra ID SAML signing certificate was rolled over but Salesforce still trusts the old certificate."
+      steps: ["Download the new SAML signing certificate from the Salesforce enterprise app in Entra ID", "Upload it in Salesforce Setup under Single Sign-On Settings", "Test SSO with a pilot user before announcing the fix"]
+
+  - id: T07
+    cat: Access
+    sub: SSO
+    service: Azure AD
+    apps: ["SAP", "SAP Fiori", "Concur", "Workday"]
+    env: [Prod]
+    group: Identity L2
+    impacts: [Low, Medium]
+    errors: ["AADSTS50173"]
+    titles: ["Can't sign in to {app} after password change", "{app} SSO login failing since password reset", "{app} login error[ {error}] after resetting password", "Authentication fails for {app} after I changed my password"]
+    symptoms:
+      - "since I changed my password this morning {app} keeps showing an error[ - {error}]"
+      - "after resetting my password I can't log in to {app}, the Microsoft sign-in page throws an error[ {error}]"
+      - "{app} SSO doesn't accept me anymore since my password reset[, it shows {error}]"
+      - "authentication fails for {app} right after my password change[ with {error}]"
+    details: ["Other apps like Outlook and Teams work fine, only {app}.", "Tried both Chrome and Edge, same thing.", "It goes back to the login page in a loop."]
+    tried: ["cleared the browser cache", "restarted the laptop", "tried incognito mode"]
+    short: "{app} SSO login fails[ with {error}] after a password reset."
+    long: "User cannot sign in to {app} through SSO since resetting their password."
+    kb:
+      title: "SSO sign-in fails with AADSTS50173 after a password change"
+      cause: "Tokens issued before the password change were invalidated but the browser keeps presenting the old session."
+      steps: ["Revoke the user's refresh tokens (sessions) in Entra ID", "Clear the browser cookies for login.microsoftonline.com", "Have the user sign in to the application again in a fresh browser session"]
+
+  - id: T08
+    cat: Access
+    sub: Permissions
+    service: File Services
+    apps: ["Finance shared drive", "HR shared drive", "Projects share"]
+    env: [Prod]
+    group: Identity L1
+    impacts: [Low, Medium]
+    errors: ["0x80070005"]
+    titles: ["No access to {app}", "Access denied on the {app}", "Can't open {app} - permission error[ {error}]", "Need access to {app} folder"]
+    symptoms:
+      - "when I open the {app} I get 'You do not have permission to access' this folder[ ({error})]"
+      - "I moved to the {dept} team last week and still can't open the {app}"
+      - "the {app} says access is denied[, error {error}]"
+      - "the mapped drive for the {app} shows a red X and access denied"
+    details: ["My manager approved the access request yesterday.", "My colleague next to me can open it.", "I can see the folder but not open it."]
+    tried: ["restarted the laptop", "re-mapped the drive", "tried from a different PC"]
+    short: "User denied access to the {app}[ ({error})] despite an approved request."
+    long: "User cannot open the {app} and receives an access denied message."
+    kb:
+      title: "Access denied on a shared drive after a role change"
+      cause: "The user is not yet in the AD security group that grants the share permission, or their Kerberos ticket predates the group change."
+      steps: ["Confirm the approved access request and the owning security group for the share", "Add the user to the AD security group", "Ask the user to sign out and back in (or run klist purge) so the new group membership applies"]
+
+  - id: T09
+    cat: Access
+    sub: Permissions
+    service: SharePoint Online
+    apps: ["Project site", "Sales team site", "HR policies site"]
+    env: [Prod]
+    group: Collaboration L2
+    impacts: [Low]
+    errors: []
+    titles: ["Can't open SharePoint {app}", "SharePoint says I need permission", "Access request on {app} pending for days", "{app} - you need permission to access this item"]
+    symptoms:
+      - "the {app} on SharePoint says 'You need permission to access this item'"
+      - "I requested access to the {app} three days ago and nothing happened"
+      - "clicking the {app} link from Teams shows an access request page"
+      - "I'm part of the project but SharePoint won't let me into the {app}"
+    details: ["The link was shared by my manager.", "I can open other SharePoint sites.", "The site owner is on leave."]
+    tried: ["clicked request access", "tried another browser", "signed out and in"]
+    short: "User lacks permission to the SharePoint {app}; access request still pending."
+    long: "User cannot open the SharePoint {app} and only sees the access request page."
+    kb:
+      title: "SharePoint 'You need permission' and stuck access requests"
+      cause: "The user is not a member of the site's Microsoft 365 group and the access request is waiting for an absent site owner."
+      steps: ["Identify the site owner or a secondary owner in the SharePoint admin center", "Add the user to the site's Microsoft 365 group with the approved role", "Approve or close the pending access request so it does not reopen"]
+
+  # ------------------------------------------------------------------ Application
+  - id: T10
+    cat: Application
+    sub: Crash
+    service: Microsoft 365 Apps
+    apps: ["Excel"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low, Medium]
+    errors: ["0xc0000005"]
+    titles: ["Excel crashes when opening big files", "Excel keeps closing on its own[ - {error}]", "Excel not responding then crashes", "Excel crash every time I open the sales workbook"]
+    symptoms:
+      - "Excel freezes and closes whenever I open a large workbook[, the event log shows {error}]"
+      - "Excel crashes a few seconds after opening any file with macros"
+      - "every time I open the monthly report Excel stops working and restarts"
+      - "Excel goes to not responding and then just disappears[ ({error})]"
+    details: ["It started after the add-in for the reporting tool was updated.", "Small files open fine.", "Word and PowerPoint are fine."]
+    tried: ["restarted the laptop", "opened the file from OneDrive web", "ran Office updates"]
+    short: "Excel crashes when opening large or macro workbooks[ ({error})]."
+    long: "Excel crashes or hangs when the user opens large or macro-enabled workbooks."
+    kb:
+      title: "Excel crashes on open caused by a faulty COM add-in"
+      cause: "A recently updated COM add-in crashes Excel when it loads with large workbooks."
+      steps: ["Start Excel in safe mode (excel /safe) to confirm the crash is add-in related", "Disable the faulty COM add-in under File > Options > Add-ins", "Run an Office Quick Repair and re-enable the other add-ins one at a time"]
+
+  - id: T11
+    cat: Application
+    sub: Crash
+    service: Power BI
+    apps: ["Power BI Desktop"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: ["0xe0434352"]
+    titles: ["Power BI Desktop crashes on startup", "Power BI won't open after update[ ({error})]", "Power BI Desktop closes immediately", "Power BI keeps crashing when I open it"]
+    symptoms:
+      - "since the latest update Power BI Desktop crashes as soon as it starts[ with {error}]"
+      - "Power BI Desktop shows the splash screen and then closes"
+      - "I can't open any .pbix file, Power BI just crashes"
+      - "Power BI Desktop crashes on launch and asks me to send a report"
+    details: ["It updated itself on Monday.", "The Power BI service in the browser works.", "Other apps are fine."]
+    tried: ["reinstalled Power BI from the Store", "restarted the laptop", "ran it as administrator"]
+    short: "Power BI Desktop crashes at startup[ ({error})] after an update."
+    long: "Power BI Desktop crashes immediately on launch since the latest update."
+    kb:
+      title: "Power BI Desktop crashes on startup after an update"
+      cause: "Cached settings from the previous version are incompatible with the new build."
+      steps: ["Close Power BI and delete the Power BI Desktop cache folder in the user's local app data", "Disable hardware acceleration in Power BI options", "Reinstall the approved Power BI version from Company Portal if it still crashes"]
+
+  - id: T12
+    cat: Application
+    sub: Performance
+    service: Salesforce
+    apps: ["Salesforce"]
+    env: [Prod]
+    group: CRM Support
+    impacts: [Low, Medium]
+    errors: []
+    titles: ["Salesforce very slow", "Salesforce pages take forever to load", "Lightning slow in Chrome", "Salesforce records loading slowly"]
+    symptoms:
+      - "Salesforce pages take 20-30 seconds to load in Chrome"
+      - "opening an opportunity in Salesforce Lightning is extremely slow"
+      - "Salesforce has become painfully slow over the last week, every click spins"
+      - "switching tabs in Salesforce takes ages, the rest of the internet is fine"
+    details: ["It's faster in Edge.", "I have a lot of Chrome extensions.", "Colleagues say it's fine for them."]
+    tried: ["restarted Chrome", "cleared the cache", "checked my internet speed"]
+    short: "Salesforce Lightning pages load very slowly for the user in Chrome."
+    long: "User reports Salesforce Lightning pages taking 20 seconds or more to load."
+    kb:
+      title: "Salesforce Lightning slow in the browser"
+      cause: "Browser extensions and a disabled secure persistent cache force full page reloads."
+      steps: ["Run the Salesforce Octane speed test to compare with the baseline", "Disable non-approved browser extensions and clear the browser cache", "Enable secure and persistent browser caching in Salesforce session settings"]
+
+  - id: T13
+    cat: Application
+    sub: Performance
+    service: SAP ERP
+    apps: ["SAP GUI"]
+    env: [Prod]
+    group: SAP Basis
+    impacts: [Low, Medium]
+    errors: ["TSV_TNEW_PAGE_ALLOC_FAILED"]
+    titles: ["SAP hangs when exporting report to Excel", "SAP GUI not responding on export", "SAP dump[ {error}] on large report export", "Export to spreadsheet freezes SAP"]
+    symptoms:
+      - "SAP GUI freezes when I export the ALV report to Excel"
+      - "the export of the open items report runs for ages and then SAP shows a short dump[ {error}]"
+      - "SAP goes to not responding every time I download the report as a spreadsheet"
+      - "exporting more than a few thousand lines from SAP hangs the session"
+    details: ["The report has about 200,000 lines.", "Smaller date ranges work.", "It used to work last quarter."]
+    tried: ["restarted SAP GUI", "tried a smaller date range", "logged in again"]
+    short: "SAP GUI hangs[ with {error}] when exporting a large report to Excel."
+    long: "SAP GUI hangs or dumps when the user exports a very large ALV report to a spreadsheet."
+    kb:
+      title: "SAP GUI hangs or dumps on a large ALV export"
+      cause: "A foreground export of a very large result set exceeds the dialog work process memory."
+      steps: ["Run the report as a background job (F9) instead of in the foreground", "Download the result from the spool (SP01) as a spreadsheet", "Ask the user to filter by period if the export must be done online"]
+
+  - id: T14
+    cat: Application
+    sub: Error message
+    service: Oracle EBS
+    apps: ["Oracle EBS"]
+    env: [Prod]
+    group: ERP Support
+    impacts: [Low, Medium]
+    errors: ["FRM-92101"]
+    titles: ["Oracle forms error[ {error}]", "Oracle EBS form won't open", "Error opening Oracle apps forms", "Oracle EBS: failure in the Forms Server"]
+    symptoms:
+      - "when I open any form in Oracle EBS I get 'There was a failure in the Forms Server during startup'[ ({error})]"
+      - "Oracle EBS forms crash with an error[ {error}] right after login"
+      - "the Oracle applications forms window opens and then shows a forms server error"
+      - "I can log into Oracle EBS but the forms don't load[, {error}]"
+    details: ["The self-service pages work.", "It started after a Java update.", "I'm on the office network."]
+    tried: ["cleared the browser cache", "restarted the laptop", "tried Internet Explorer mode in Edge"]
+    short: "Oracle EBS forms fail to start[ with {error}] after login."
+    long: "User can log in to Oracle EBS but forms fail to start with a Forms Server error."
+    kb:
+      title: "Oracle EBS FRM-92101 when launching forms"
+      cause: "A Java runtime update or a stale Java cache breaks the forms client."
+      steps: ["Clear the Java cache from the Java Control Panel", "Install the approved Java runtime version for EBS from Company Portal", "Add the EBS URL to the Java exception site list and relaunch the form"]
+
+  - id: T15
+    cat: Application
+    sub: Error message
+    service: SharePoint Online
+    apps: ["Excel"]
+    env: [Prod]
+    group: Collaboration L2
+    impacts: [Low, Medium]
+    errors: []
+    titles: ["Excel file locked for editing by another user", "Can't edit shared workbook - says it's locked", "File in use error on SharePoint Excel", "Excel says file is locked by me"]
+    symptoms:
+      - "Excel says the budget file is locked for editing by another user, but nobody has it open"
+      - "I can only open the shared workbook read-only, it says it's locked by my own name"
+      - "the Excel file on SharePoint shows file in use for everyone on the team"
+      - "we can't edit the tracker workbook, Excel claims someone else is editing it"
+    details: ["Nobody else has it open.", "It started after my laptop crashed yesterday.", "Co-authoring used to work."]
+    tried: ["closed all Excel windows", "restarted the laptop", "opened it in the browser"]
+    short: "Shared Excel workbook on SharePoint stuck as locked for editing."
+    long: "A shared Excel workbook on SharePoint opens read-only because it is shown as locked for editing."
+    kb:
+      title: "Excel file stuck 'locked for editing' on SharePoint"
+      cause: "A stale lock left by a crashed Excel session or by the Office upload cache."
+      steps: ["Close all Excel processes on the user's machine, including background ones in Task Manager", "Clear the Office document cache through the OneDrive settings", "Wait 10 minutes for the server lock to expire, or check the file out and in from SharePoint"]
+
+  - id: T16
+    cat: Application
+    sub: Error message
+    service: Procurement portal
+    apps: ["Procurement portal", "Vendor portal"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: ["Application Blocked by Java Security"]
+    titles: ["Application blocked by Java security", "{app} applet won't run", "Java blocking {app}", "Can't open {app} - Java security error"]
+    symptoms:
+      - "{app} shows a Java security message and won't load[: '{error}']"
+      - "the Java part of {app} is blocked, it says the security settings have blocked it"
+      - "since the Java update I can't open the {app} applet"
+      - "{app} asks to run Java and then says it's blocked"
+    details: ["I need it to approve purchase orders.", "It worked last month.", "A colleague with an older laptop can open it."]
+    tried: ["reinstalled Java", "tried Edge", "cleared the browser cache"]
+    short: "{app} Java applet blocked by Java security settings."
+    long: "{app} fails to load because Java security settings block the applet."
+    kb:
+      title: "'Application Blocked by Java Security' for internal applets"
+      cause: "The site is not in the Java exception site list after a Java update reset the security level."
+      steps: ["Open the Java Control Panel and go to the Security tab", "Add the application URL to the exception site list", "Restart the browser and run the applet again"]
+
+  - id: T17
+    cat: Application
+    sub: Licence
+    service: Adobe Admin Console
+    apps: ["Adobe Acrobat Pro"]
+    env: [Prod]
+    group: Software Licensing
+    impacts: [Low]
+    errors: []
+    titles: ["Adobe Acrobat says trial expired", "Acrobat Pro asking to buy licence", "Adobe sign in required, can't edit PDFs", "Lost Acrobat Pro features"]
+    symptoms:
+      - "Adobe Acrobat Pro suddenly says my trial has expired and I can't edit PDFs"
+      - "Acrobat keeps asking me to sign in and buy a subscription"
+      - "after reinstalling, Acrobat Pro only works as Reader"
+      - "Acrobat shows that my trial has ended even though we have licences"
+    details: ["I need to sign contracts today.", "I moved to a new laptop.", "My colleague's Acrobat is fine."]
+    tried: ["signed out and in", "reinstalled Acrobat", "restarted"]
+    short: "Adobe Acrobat Pro reports an expired trial and PDF editing is unavailable."
+    long: "Adobe Acrobat Pro reports an expired trial and the user cannot edit PDFs."
+    kb:
+      title: "Acrobat Pro shows 'trial expired' for a licensed user"
+      cause: "No Acrobat product profile is assigned to the user's Adobe ID, often after a laptop swap or account change."
+      steps: ["Assign the Acrobat Pro product profile to the user in the Adobe Admin Console", "Have the user sign out of Acrobat and sign back in with their work account", "Repair the Acrobat installation if the licence still is not picked up"]
+
+  - id: T18
+    cat: Application
+    sub: Licence
+    service: Microsoft 365 Apps
+    apps: ["Word", "Excel", "Outlook"]
+    env: [Prod]
+    group: Software Licensing
+    impacts: [Low]
+    errors: ["Unlicensed Product"]
+    titles: ["Office says Unlicensed Product", "{app} red bar - product deactivated", "Microsoft 365 licence error in {app}", "{app} wants me to activate Office"]
+    symptoms:
+      - "{app} shows a red licence banner[ '{error}'] and editing is disabled"
+      - "Office says my account doesn't have a licence and {app} is read-only"
+      - "{app} asks me to activate Office again every time I open it"
+      - "the title bar in {app} shows a licence warning since this morning[ ({error})]"
+    details: ["I changed departments recently.", "Office on the web works.", "It happened after the laptop rebuild."]
+    tried: ["signed out and in", "restarted", "ran Office updates"]
+    short: "{app} shows a licence error[ ('{error}')] and editing is disabled."
+    long: "{app} shows a licence error and editing is disabled on the user's laptop."
+    kb:
+      title: "Microsoft 365 Apps show 'Unlicensed Product'"
+      cause: "The Microsoft 365 licence was removed or changed during a department move, leaving a stale activation."
+      steps: ["Assign the correct Microsoft 365 licence to the user in the admin center", "Reset the Office activation state with the OLicenseCleanup script", "Have the user sign in to Office again to reactivate"]
+
+  # ------------------------------------------------------------------ Network
+  - id: T19
+    cat: Network
+    sub: VPN
+    service: VPN
+    apps: ["GlobalProtect"]
+    env: [Prod]
+    group: Network Ops
+    impacts: [Low, Medium]
+    errors: ["Valid client certificate is required"]
+    titles: ["VPN won't connect - certificate error", "GlobalProtect says client certificate required", "Can't connect to VPN from home", "GlobalProtect gateway authentication failed"]
+    symptoms:
+      - "GlobalProtect fails to connect and complains about the client certificate[: '{error}']"
+      - "the VPN client gets stuck on connecting and then shows authentication failed"
+      - "since Monday I can't connect to the VPN from home, GlobalProtect rejects me"
+      - "GlobalProtect portal accepts my password but the gateway connection fails[ ('{error}')]"
+    details: ["I haven't been in the office for two months.", "Internet works fine at home.", "My colleague can connect."]
+    tried: ["restarted the laptop", "reinstalled GlobalProtect", "tried my phone hotspot"]
+    short: "GlobalProtect VPN connection fails at the gateway[ with '{error}']."
+    long: "User cannot connect to GlobalProtect VPN because the gateway rejects the connection."
+    kb:
+      title: "GlobalProtect: 'Valid client certificate is required'"
+      cause: "The laptop's machine certificate expired while it was off the corporate network and could not auto-renew."
+      steps: ["Check the machine certificate in certlm.msc and confirm it has expired", "Connect the laptop to the office network and run gpupdate /force to renew the certificate", "Reconnect GlobalProtect and confirm the gateway connects"]
+
+  - id: T20
+    cat: Network
+    sub: VPN
+    service: VPN
+    apps: ["Cisco AnyConnect"]
+    env: [Prod]
+    group: Network Ops
+    impacts: [Low, Medium]
+    errors: []
+    titles: ["VPN keeps disconnecting", "AnyConnect drops every few minutes", "VPN unstable from home", "Keep losing VPN connection during calls"]
+    symptoms:
+      - "AnyConnect disconnects every 5-10 minutes and reconnects"
+      - "my VPN connection keeps dropping, especially when I share files"
+      - "the VPN is very unstable from home, it reconnects all the time"
+      - "Cisco AnyConnect says reconnecting several times an hour"
+    details: ["My home internet is fine otherwise.", "It started after I changed my home router.", "Teams calls drop when the VPN reconnects."]
+    tried: ["restarted the router", "reinstalled AnyConnect", "moved closer to the Wi-Fi"]
+    short: "AnyConnect VPN drops and reconnects every few minutes from home."
+    long: "User's AnyConnect VPN session disconnects and reconnects every few minutes from home."
+    kb:
+      title: "VPN drops repeatedly on home connections"
+      cause: "Packet fragmentation from an MTU mismatch with the home router breaks the DTLS keepalives."
+      steps: ["Lower the AnyConnect client MTU to 1300 in the VPN profile", "Update AnyConnect to the approved version", "Ask the user to disable SIP ALG on the home router if drops continue"]
+
+  - id: T21
+    cat: Network
+    sub: Wi-Fi
+    service: Wi-Fi
+    apps: ["Corp Wi-Fi"]
+    env: [Prod]
+    group: Network Ops
+    impacts: [Low]
+    errors: []
+    titles: ["Can't connect to corporate Wi-Fi", "CORP-WIFI says can't connect to this network", "Laptop won't join office Wi-Fi after rebuild", "No Wi-Fi in office since laptop reimage"]
+    symptoms:
+      - "my laptop says Can't connect to this network for CORP-WIFI"
+      - "after the laptop was reimaged it won't join the office Wi-Fi"
+      - "the corporate Wi-Fi asks for a username and password and then fails"
+      - "only the guest Wi-Fi works on my laptop, CORP-WIFI fails"
+    details: ["It was rebuilt by IT last week.", "My phone connects to the guest network fine.", "Ethernet works."]
+    tried: ["forgot the network and re-added it", "restarted", "toggled airplane mode"]
+    short: "Laptop cannot join CORP-WIFI after a reimage; guest Wi-Fi works."
+    long: "After a reimage the user's laptop cannot connect to the corporate Wi-Fi network."
+    kb:
+      title: "Laptop cannot join corporate Wi-Fi after a reimage"
+      cause: "The 802.1X Wi-Fi profile and machine certificate were not re-deployed after the rebuild."
+      steps: ["Connect the laptop by Ethernet and run gpupdate /force", "Push the corporate Wi-Fi profile from Intune and confirm the machine certificate is installed", "Forget any manually created CORP-WIFI profile and reconnect"]
+
+  - id: T22
+    cat: Network
+    sub: Wi-Fi
+    service: Wi-Fi
+    apps: ["Corp Wi-Fi"]
+    env: [Prod]
+    group: Network Ops
+    impacts: [Medium, High]
+    errors: []
+    titles: ["Wi-Fi keeps dropping in meeting rooms", "Wi-Fi very slow in conference rooms", "Wireless disconnects in meeting rooms", "Unstable Wi-Fi in the {site} office"]
+    symptoms:
+      - "Wi-Fi keeps dropping in the 3rd floor meeting rooms, calls freeze"
+      - "everyone in the training room loses Wi-Fi when the room is full"
+      - "wireless is extremely slow and drops in the conference rooms since last week"
+      - "people on our floor keep getting disconnected from Wi-Fi during meetings"
+    details: ["It's worse after 10 am.", "Ethernet in the room works.", "Phones also lose Wi-Fi."]
+    tried: ["reconnected", "restarted laptops", "moved to another room"]
+    short: "Wi-Fi drops and slows down in busy conference rooms."
+    long: "Users in the conference rooms lose Wi-Fi or see very slow speeds when rooms are busy."
+    kb:
+      title: "Wi-Fi drops in busy meeting rooms"
+      cause: "Access points in the area are overloaded and on overlapping channels, with band steering off."
+      steps: ["Check AP client counts and channel utilisation for the area in the wireless controller", "Rebalance the channels and enable band steering to 5 GHz", "Raise a request for an additional access point if utilisation stays above 70%"]
+
+  - id: T23
+    cat: Network
+    sub: DNS
+    service: DNS
+    apps: ["Intranet portal", "HR portal", "Timesheet app"]
+    env: [Prod]
+    group: Network Ops
+    impacts: [High, Medium]
+    errors: ["DNS_PROBE_FINISHED_NXDOMAIN"]
+    titles: ["{app} not opening - DNS error", "Can't reach {app}[ - {error}]", "{app} site can't be reached", "{app} down for everyone?"]
+    symptoms:
+      - "{app} shows This site can't be reached[ with {error}]"
+      - "since this morning nobody can open the {app}, the browser says the server's IP address could not be found"
+      - "the {app} link gives a DNS error but other sites work"
+      - "the {app} address doesn't resolve anymore[, Chrome says {error}]"
+    details: ["It worked on Friday.", "I heard the server was moved at the weekend.", "Using the IP address directly works."]
+    tried: ["cleared the browser cache", "tried another browser", "restarted the laptop"]
+    short: "{app} unreachable because its hostname does not resolve[ ({error})]."
+    long: "Users cannot reach the {app} because its hostname no longer resolves."
+    kb:
+      title: "Internal site unreachable after a server migration (NXDOMAIN)"
+      cause: "The DNS record was not updated or created for the new server after the migration."
+      steps: ["Confirm the failure with nslookup against the internal DNS servers", "Create or update the A or CNAME record for the site to point at the new server", "Ask users to run ipconfig /flushdns once the record has replicated"]
+
+  - id: T24
+    cat: Network
+    sub: DNS
+    service: DNS
+    apps: ["Windows networking"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: []
+    titles: ["Websites not loading but internet connected", "Can only reach sites by IP address", "Internet connected but nothing opens", "Browser can't find any website"]
+    symptoms:
+      - "my laptop shows connected but websites don't load, pinging an IP works"
+      - "no website opens in any browser although Wi-Fi is connected"
+      - "names don't resolve on my laptop, internal or external, but IP addresses do"
+      - "I can't open any page, the browser says the DNS server isn't responding"
+    details: ["Other people on the same Wi-Fi are fine.", "I was given this laptop from another office.", "It works on my phone hotspot sometimes."]
+    tried: ["restarted", "ran the network troubleshooter", "reconnected to Wi-Fi"]
+    short: "Laptop cannot resolve hostnames although network connectivity works."
+    long: "The user's laptop is connected but cannot resolve any hostnames while IP addresses work."
+    kb:
+      title: "Laptop cannot resolve names: static DNS server configured"
+      cause: "The network adapter has a static DNS server from another site that is unreachable here."
+      steps: ["Check the adapter's DNS settings with ipconfig /all", "Set the adapter to obtain DNS server addresses automatically (DHCP)", "Flush the DNS cache with ipconfig /flushdns and retest"]
+
+  - id: T25
+    cat: Network
+    sub: Firewall
+    service: Firewall
+    apps: ["Payments integration", "Logistics API", "Tax API"]
+    env: [Prod, UAT]
+    group: Network Security
+    impacts: [High, Medium]
+    errors: ["ETIMEDOUT"]
+    titles: ["{app} calls to vendor timing out", "Outbound connection to vendor blocked", "{app} failing - connection timed out", "New vendor endpoint not reachable from {env}"]
+    symptoms:
+      - "{app} calls to the vendor endpoint time out[ with {error}] since they moved to a new IP"
+      - "our {env} servers can't connect to the new vendor API, the connection just hangs"
+      - "the {app} job fails every run with a connection timeout[ ({error})]"
+      - "curl to the vendor URL from the {env} app server times out, it works from my laptop"
+    details: ["The vendor says nothing is wrong on their side.", "The vendor announced new IP ranges last week.", "Orders are queuing up."]
+    tried: ["restarted the service", "checked DNS", "re-ran the job"]
+    short: "{app} outbound calls to the vendor time out[ ({error})] from {env}."
+    long: "{app} on the {env} servers cannot reach the vendor endpoint and every call times out."
+    kb:
+      title: "Outbound calls to a vendor time out after the vendor changes IPs"
+      cause: "The egress firewall only allows the vendor's old IP range."
+      steps: ["Confirm the drop in the firewall logs for the source server and vendor destination", "Raise an emergency change to allow the vendor's new IP range on the egress policy", "Re-run the failed jobs and confirm successful calls"]
+
+  - id: T26
+    cat: Network
+    sub: Firewall
+    service: Firewall
+    apps: ["Zoom"]
+    env: [Prod]
+    group: Network Security
+    impacts: [Medium, High]
+    errors: ["5003"]
+    titles: ["Zoom can't connect[ - error {error}]", "Zoom meetings not joining from office", "Zoom stuck on connecting in the office network", "Unable to join client Zoom call"]
+    symptoms:
+      - "Zoom says Unable to connect[ with error {error}] when I'm on the office network"
+      - "client Zoom meetings won't join from the office, it works at home"
+      - "Zoom is stuck on Connecting for everyone in our office"
+      - "the Zoom client fails to join meetings[ (error code {error})] on the corporate network"
+    details: ["It works on my phone hotspot.", "Teams is fine.", "We have client calls all day."]
+    tried: ["reinstalled Zoom", "used the web client", "restarted"]
+    short: "Zoom fails to connect from the office network[ (error {error})]."
+    long: "Zoom meetings fail to connect from the corporate network but work from home."
+    kb:
+      title: "Zoom error 5003 on the corporate network"
+      cause: "Zoom's updated IP ranges are not allowed on the perimeter firewall."
+      steps: ["Confirm the blocked connections to Zoom ranges in the firewall logs", "Update the firewall object group with Zoom's published IP ranges", "Ask users to rejoin the meeting and confirm the connection"]
+
+  # ------------------------------------------------------------------ Email & Collaboration
+  - id: T27
+    cat: Email & Collaboration
+    sub: Outlook
+    service: Exchange Online
+    apps: ["Outlook"]
+    env: [Prod]
+    group: Messaging L2
+    impacts: [Low]
+    errors: ["0x8004010F"]
+    titles: ["Outlook stuck on disconnected", "Outlook not receiving emails", "Outlook trying to connect forever[ {error}]", "Outlook won't sync since yesterday"]
+    symptoms:
+      - "Outlook shows Disconnected at the bottom and no new mail arrives"
+      - "Outlook is stuck on Trying to connect but the internet works"
+      - "my Outlook stopped syncing, send/receive fails[ with {error}]"
+      - "no new emails in Outlook since yesterday afternoon, the web version has them"
+    details: ["Outlook on the web is fine.", "My phone gets the mails.", "My mailbox is quite big."]
+    tried: ["restarted Outlook", "restarted the laptop", "ran send/receive manually"]
+    short: "Outlook desktop stuck disconnected and not syncing[ ({error})]; webmail works."
+    long: "Outlook desktop shows Disconnected and stopped syncing while Outlook on the web works."
+    kb:
+      title: "Outlook stuck 'Disconnected' with a corrupted OST"
+      cause: "The local OST cache file is corrupted."
+      steps: ["Close Outlook and rename the user's OST file", "Create a new Outlook profile from Control Panel > Mail if the OST rebuild fails", "Allow Outlook to resync and confirm new mail arrives"]
+
+  - id: T28
+    cat: Email & Collaboration
+    sub: Outlook
+    service: Exchange Online
+    apps: ["Outlook"]
+    env: [Prod]
+    group: Messaging L1
+    impacts: [Low]
+    errors: ["554 5.2.2"]
+    titles: ["Mailbox full can't send emails", "Outlook says mailbox almost full", "Can't send - mailbox over quota", "Emails bouncing - mailbox full[ {error}]"]
+    symptoms:
+      - "Outlook says my mailbox is full and I can't send anything"
+      - "people tell me their emails to me bounce[ with {error}]"
+      - "I get Your mailbox is almost full every hour and now sending is blocked"
+      - "my mailbox is over the size limit and new mails aren't coming in"
+    details: ["I have years of attachments.", "I'm going on leave tomorrow.", "I already deleted some old emails."]
+    tried: ["emptied deleted items", "deleted large attachments", "restarted Outlook"]
+    short: "User's mailbox is over quota and sending is blocked[; inbound mail bounces with {error}]."
+    long: "The user's Exchange mailbox has reached its quota and sending is blocked."
+    kb:
+      title: "Mailbox full: sending blocked or mail bouncing"
+      cause: "The primary mailbox reached its quota and online archiving is not enabled."
+      steps: ["Enable the online archive for the mailbox in the Exchange admin center", "Apply the default archive retention policy to move older items", "Help the user remove large attachments and empty Recoverable Items if needed"]
+
+  - id: T29
+    cat: Email & Collaboration
+    sub: Teams
+    service: Microsoft Teams
+    apps: ["Teams"]
+    env: [Prod]
+    group: Collaboration L2
+    impacts: [Low]
+    errors: []
+    titles: ["Teams stuck loading", "Teams white screen after update", "Teams won't open", "New Teams keeps spinning"]
+    symptoms:
+      - "Teams opens to a blank white screen and never loads"
+      - "after the update Teams just shows the loading circle forever"
+      - "Teams starts and then gets stuck on We're setting things up"
+      - "new Teams won't load my chats, it's just white"
+    details: ["Teams on my phone works.", "Teams on the web works.", "It updated last night."]
+    tried: ["restarted the laptop", "signed out", "reinstalled Teams"]
+    short: "Teams desktop stuck on a white loading screen after an update."
+    long: "Teams desktop shows a blank or loading screen after an update while Teams on the web works."
+    kb:
+      title: "Teams stuck on a white or loading screen after an update"
+      cause: "The Teams cache from the previous version is corrupted."
+      steps: ["Quit Teams completely from the system tray", "Reset the Teams app from Settings > Apps > Teams > Advanced options to clear the cache", "Sign in again and let Teams rebuild the cache"]
+
+  - id: T30
+    cat: Email & Collaboration
+    sub: Teams
+    service: Microsoft Teams
+    apps: ["Teams"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: []
+    titles: ["Teams can't detect my microphone", "No audio in Teams meetings", "People can't hear me on Teams", "Teams mic not working with headset"]
+    symptoms:
+      - "in Teams meetings nobody can hear me, Teams says no microphone detected"
+      - "Teams doesn't pick up my headset mic but it works in Zoom"
+      - "my microphone isn't working in Teams calls since this week"
+      - "the mic icon in Teams is greyed out and it says device not found"
+    details: ["I'm using a USB headset.", "The laptop mic also doesn't work in Teams.", "Windows sound settings show the mic level moving."]
+    tried: ["unplugged the headset", "restarted Teams", "selected the device again"]
+    short: "Teams does not detect the user's microphone in meetings."
+    long: "Teams cannot detect the user's microphone in meetings although Windows sees it."
+    kb:
+      title: "Teams does not detect the microphone"
+      cause: "Windows microphone privacy settings block desktop apps, or Teams has the wrong default device."
+      steps: ["Allow desktop apps to access the microphone in Windows privacy settings", "Select the correct microphone in Teams Settings > Devices and make a test call", "Update the headset or audio driver if the device still is not listed"]
+
+  - id: T31
+    cat: Email & Collaboration
+    sub: Calendar
+    service: Exchange Online
+    apps: ["Outlook Calendar"]
+    env: [Prod]
+    group: Messaging L2
+    impacts: [Low]
+    errors: []
+    titles: ["Delegate not getting my meeting invites", "Calendar delegate access not working", "Assistant can't see my meeting requests", "Meeting invites not forwarded to delegate"]
+    symptoms:
+      - "my assistant stopped receiving my meeting requests even though she is my delegate"
+      - "meeting invites go only to me, my delegate doesn't get copies anymore"
+      - "my delegate can't see or accept meetings on my calendar since last week"
+      - "calendar delegation seems broken, invites aren't showing up for my EA"
+    details: ["We changed delegates last month.", "She can see my calendar but not the requests.", "She manages my whole schedule."]
+    tried: ["removed and re-added her in Outlook", "restarted Outlook", "checked her junk folder"]
+    short: "Calendar delegate no longer receives the user's meeting requests."
+    long: "The user's calendar delegate no longer receives copies of meeting requests."
+    kb:
+      title: "Delegate not receiving meeting requests"
+      cause: "Stale or corrupted delegate rules remain after a delegate change."
+      steps: ["Remove all delegates in Outlook Delegate Access and close Outlook", "Clear the stale delegate forwarding rule from the mailbox", "Re-add the delegate with Editor rights and copies of meeting-related messages"]
+
+  - id: T32
+    cat: Email & Collaboration
+    sub: Calendar
+    service: Exchange Online
+    apps: ["Meeting rooms"]
+    env: [Prod]
+    group: Messaging L2
+    impacts: [Medium]
+    errors: []
+    titles: ["Meeting room auto declining bookings", "Can't book conference room - declined", "Room calendar rejects invites", "Board room bookings declined automatically"]
+    symptoms:
+      - "every time I book the board room the room calendar declines it automatically"
+      - "meeting rooms on the 5th floor are declining all our bookings"
+      - "the room mailbox rejects invites that are more than a few weeks ahead"
+      - "booking any conference room gives a declined response even when it's free"
+    details: ["The room shows as free in the scheduling assistant.", "It started after the rooms were renamed.", "Short meetings next week work."]
+    tried: ["booked a different time", "used Outlook web", "booked another room"]
+    short: "Room mailboxes automatically decline meeting bookings."
+    long: "Room mailboxes decline meeting bookings even when the room is free."
+    kb:
+      title: "Room mailbox declines bookings automatically"
+      cause: "The room's booking policy (booking window or allowed organisers) was reset when the rooms were renamed."
+      steps: ["Check the room's calendar processing settings with Get-CalendarProcessing", "Set AutomateProcessing to AutoAccept and extend BookingWindowInDays", "Remove the restriction on who can book, then test a booking"]
+
+  - id: T33
+    cat: Email & Collaboration
+    sub: Shared mailbox
+    service: Exchange Online
+    apps: ["Outlook"]
+    env: [Prod]
+    group: Messaging L1
+    impacts: [Low, Medium]
+    errors: []
+    titles: ["Shared mailbox not showing in Outlook", "Can't see team shared mailbox", "{dept} mailbox missing from my Outlook", "Shared inbox disappeared"]
+    symptoms:
+      - "the {dept} shared mailbox doesn't appear in my Outlook folder list"
+      - "I was given access to the team shared mailbox but I can't see it in Outlook"
+      - "the shared inbox disappeared from my Outlook after the update"
+      - "I can't open the {dept} mailbox, it's not in Outlook"
+    details: ["I can open it in Outlook on the web.", "My manager says access was approved.", "Others in the team see it."]
+    tried: ["restarted Outlook", "added it manually", "waited a day"]
+    short: "{dept} shared mailbox not visible in the user's Outlook."
+    long: "The {dept} shared mailbox does not appear in the user's Outlook desktop."
+    kb:
+      title: "Shared mailbox not showing in Outlook"
+      cause: "Full Access permission is missing or was added without automapping, so Outlook does not mount it."
+      steps: ["Grant Full Access with automapping in the Exchange admin center", "Restart Outlook and allow up to 60 minutes for the mailbox to appear", "Add the mailbox manually under Account Settings if automapping still fails"]
+
+  - id: T34
+    cat: Email & Collaboration
+    sub: Shared mailbox
+    service: Exchange Online
+    apps: ["Outlook"]
+    env: [Prod]
+    group: Messaging L1
+    impacts: [Low, Medium]
+    errors: ["SendAsDeniedException"]
+    titles: ["Can't send from shared mailbox", "No permission to send as {dept} mailbox", "Send as shared mailbox fails[ - {error}]", "Emails from shared inbox bounce back"]
+    symptoms:
+      - "when I send from the {dept} shared mailbox I get a bounce saying I don't have permission to send as this sender"
+      - "emails sent as the shared mailbox come back undeliverable[ with {error}]"
+      - "I can read the shared mailbox but can't send from it"
+      - "sending on behalf of the {dept} mailbox fails every time"
+    details: ["I could send from it last week.", "Reading and moving emails works.", "Customers are waiting for replies."]
+    tried: ["restarted Outlook", "used Outlook on the web", "re-added the From field"]
+    short: "User cannot send as the {dept} shared mailbox[ ({error})]."
+    long: "The user can read the {dept} shared mailbox but sending from it fails with a permission bounce."
+    kb:
+      title: "Cannot send as a shared mailbox (SendAsDenied)"
+      cause: "The user has Full Access but not Send As permission on the shared mailbox."
+      steps: ["Grant Send As permission on the shared mailbox in the Exchange admin center", "Wait up to an hour for the permission to replicate", "Remove the cached From address from Outlook autocomplete and resend"]
+
+  # ------------------------------------------------------------------ Hardware
+  - id: T35
+    cat: Hardware
+    sub: Laptop
+    service: Endpoint
+    apps: ["Dell Latitude", "Lenovo ThinkPad", "HP EliteBook"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: []
+    titles: ["BitLocker recovery key asked at startup", "Laptop asking for recovery key", "Stuck at BitLocker recovery screen", "Can't boot - BitLocker key needed"]
+    symptoms:
+      - "my {app} asks for a BitLocker recovery key every time I turn it on"
+      - "after the BIOS update last night my laptop is stuck on the BitLocker recovery screen"
+      - "the laptop boots to a blue screen asking for a 48-digit recovery key"
+      - "I can't get into Windows, it wants a BitLocker key I don't have"
+    details: ["It installed updates overnight.", "I'm working from home today.", "I don't have another device with me."]
+    tried: ["restarted several times", "pressed Esc for more options", "unplugged the dock"]
+    short: "{app} prompts for the BitLocker recovery key at every boot."
+    long: "The user's {app} boots to the BitLocker recovery screen and asks for a recovery key."
+    kb:
+      title: "BitLocker recovery prompt after a BIOS or firmware update"
+      cause: "TPM measurements changed after a BIOS update was applied without suspending BitLocker."
+      steps: ["Retrieve the recovery key from Entra ID or AD after verifying the user's identity", "Have the user enter the key and boot into Windows", "Suspend and resume BitLocker protection so the TPM re-seals with the new BIOS"]
+
+  - id: T36
+    cat: Hardware
+    sub: Laptop
+    service: Endpoint
+    apps: ["Dell Latitude", "Lenovo ThinkPad", "HP EliteBook"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: []
+    titles: ["Laptop not charging", "Plugged in, not charging", "Battery stuck at 2%", "Laptop dies even when plugged in"]
+    symptoms:
+      - "my {app} says plugged in, not charging and the battery keeps going down"
+      - "the laptop only charges when the cable is held at a certain angle"
+      - "battery is stuck at 2% and won't charge with the adapter"
+      - "the charging light doesn't come on anymore"
+    details: ["The charger gets very warm.", "I tried the dock charger too.", "The laptop is about 3 years old."]
+    tried: ["used a colleague's charger", "restarted", "removed and reconnected the cable"]
+    short: "{app} battery does not charge when plugged in."
+    long: "The user's {app} reports plugged in but not charging and the battery keeps draining."
+    kb:
+      title: "Laptop shows 'plugged in, not charging'"
+      cause: "A faulty power adapter or a worn battery, visible in the battery health report."
+      steps: ["Test with a known-good adapter of the correct wattage", "Generate a battery report with powercfg /batteryreport and compare design and full-charge capacity", "Replace the adapter or log a warranty battery replacement with the vendor"]
+
+  - id: T37
+    cat: Hardware
+    sub: Laptop
+    service: Endpoint
+    apps: ["Dell Latitude", "Lenovo ThinkPad", "HP EliteBook"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: []
+    titles: ["Laptop overheating and fan loud", "Laptop very hot and slow", "Fan running at full speed all the time", "Laptop shuts down from heat"]
+    symptoms:
+      - "my {app} gets very hot and the fan is always at full speed"
+      - "the laptop becomes really slow when it heats up and sometimes shuts down"
+      - "fan noise is so loud people hear it on calls"
+      - "the bottom of the laptop is too hot to touch even when idle"
+    details: ["It's worse during video calls.", "I use it on the desk with a dock.", "Task Manager shows nothing unusual."]
+    tried: ["closed all apps", "restarted", "used a cooling pad"]
+    short: "{app} overheats with constant fan noise and slowdowns."
+    long: "The user's {app} overheats, runs its fan at full speed and slows down."
+    kb:
+      title: "Laptop overheating and throttling"
+      cause: "Dust-clogged vents or outdated BIOS and thermal firmware."
+      steps: ["Update the BIOS and thermal management drivers with the vendor tool", "Clean the vents and fan or book a hardware service visit", "Check for runaway processes and set the power mode to balanced"]
+
+  - id: T38
+    cat: Hardware
+    sub: Printer
+    service: Print Services
+    apps: ["Floor printer"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low, Medium]
+    errors: []
+    titles: ["Printer offline", "Print jobs stuck in queue", "Can't print to {floor} printer", "Printer shows offline for everyone"]
+    symptoms:
+      - "the {floor} printer shows offline and my jobs just sit in the queue"
+      - "nothing prints, the print queue has 10 documents stuck"
+      - "I send something to the printer and it never comes out"
+      - "the printer says offline on my laptop but the printer screen looks fine"
+    details: ["Other people on the floor have the same issue.", "The printer was moved last week.", "Deleting the jobs doesn't work."]
+    tried: ["restarted the laptop", "turned the printer off and on", "removed the stuck jobs"]
+    short: "{floor} printer shows offline and print jobs remain stuck in the queue."
+    long: "Print jobs to the {floor} printer stay stuck in the queue and the printer shows offline."
+    kb:
+      title: "Network printer offline with jobs stuck in the queue"
+      cause: "The print spooler on the print server has hung jobs, or the printer got a new IP after being moved."
+      steps: ["Restart the Print Spooler service on the print server and clear the stuck jobs", "Confirm the printer's IP matches the port configured on the print server", "Remove and re-add the printer on the user's laptop"]
+
+  - id: T39
+    cat: Hardware
+    sub: Printer
+    service: Print Services
+    apps: ["MFP"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Medium, Low]
+    errors: ["SMTP 535"]
+    titles: ["Scan to email not working", "Scanner can't send emails[ - {error}]", "Scan to email fails on the {floor} printer", "MFP scan to mail error"]
+    symptoms:
+      - "scanning to email on the {floor} printer fails with a send error[ ({error})]"
+      - "the scanner shows transmission failed when sending scans to my email"
+      - "scan to email stopped working for the whole floor"
+      - "documents scanned to email never arrive"
+    details: ["Copying and printing work.", "It stopped on Monday.", "Scan to USB works."]
+    tried: ["tried a different email address", "restarted the printer", "scanned a smaller document"]
+    short: "Scan to email fails on the {floor} printer[ ({error})]."
+    long: "Scan to email from the {floor} multifunction printer fails while copying and printing work."
+    kb:
+      title: "Scan to email fails on multifunction printers"
+      cause: "The SMTP relay credentials or settings on the device are out of date after a mail system change."
+      steps: ["Check the device's SMTP settings and the latest error in its web console", "Update the SMTP relay host and the service account password on the device", "Send a test scan and confirm delivery"]
+
+  - id: T40
+    cat: Hardware
+    sub: Peripherals
+    service: Endpoint
+    apps: ["Dell WD19 dock", "Lenovo USB-C dock", "HP Thunderbolt dock"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: []
+    titles: ["External monitors not detected through dock", "Docking station screens not working", "Second monitor black via dock", "Dock not showing displays"]
+    symptoms:
+      - "my two monitors stay black when I connect the laptop to the {app}"
+      - "the {app} charges the laptop but the external screens aren't detected"
+      - "only one monitor works through the dock since the update"
+      - "external displays flicker and then disconnect when docked"
+    details: ["The monitors work with a direct HDMI cable.", "USB devices on the dock work.", "It started after Windows updates."]
+    tried: ["unplugged and replugged the dock", "restarted", "swapped the cables"]
+    short: "External monitors not detected through the {app}."
+    long: "External monitors connected through the {app} are not detected by the user's laptop."
+    kb:
+      title: "External monitors not detected through a docking station"
+      cause: "Outdated dock firmware or display driver after a Windows update."
+      steps: ["Update the dock firmware with the vendor's update utility", "Update the graphics driver and the DisplayLink driver if one is used", "Power-cycle the dock by unplugging its power for 30 seconds and reconnect"]
+
+  - id: T41
+    cat: Hardware
+    sub: Peripherals
+    service: Endpoint
+    apps: ["Jabra headset", "Logitech headset", "Poly headset"]
+    env: [Prod]
+    group: Desktop Support
+    impacts: [Low]
+    errors: ["Device Descriptor Request Failed"]
+    titles: ["Headset not recognised", "USB headset not working", "{app} not detected by laptop", "Bluetooth headset won't pair"]
+    symptoms:
+      - "my {app} isn't recognised when I plug it in[, Device Manager shows '{error}']"
+      - "the laptop doesn't detect my {app} at all"
+      - "my {app} keeps disconnecting and won't pair again"
+      - "Windows says USB device not recognised when I connect the {app}"
+    details: ["It works on my colleague's laptop.", "Other USB devices work.", "It's a new headset."]
+    tried: ["tried another USB port", "restarted", "removed and re-paired it"]
+    short: "{app} not recognised by the user's laptop[ ('{error}')]."
+    long: "The user's laptop does not recognise the {app}."
+    kb:
+      title: "USB or Bluetooth headset not recognised"
+      cause: "A corrupted USB or Bluetooth driver entry, or outdated headset firmware."
+      steps: ["Uninstall the device and its driver from Device Manager and reconnect it", "Update the headset firmware with the vendor's app", "Remove the Bluetooth pairing and pair again if it is a wireless headset"]
+
+  # ------------------------------------------------------------------ Infrastructure & Config
+  - id: T42
+    cat: Infrastructure & Config
+    sub: Server
+    service: App servers
+    apps: ["Order service", "Billing service", "Reporting service"]
+    env: [Prod, UAT]
+    group: Platform Ops
+    impacts: [High, Medium]
+    errors: ["No space left on device"]
+    titles: ["{app} down - disk full on server", "{env} app server out of disk space", "{app} errors - disk full", "{app} not writing logs - disk 100%"]
+    symptoms:
+      - "{app} in {env} stopped processing and the logs say the disk is full[: '{error}']"
+      - "the {env} server hosting {app} has its disk at 100%[, errors show '{error}']"
+      - "{app} is throwing write errors, the data disk is full"
+      - "monitoring alerted that the {app} server volume is full and the service crashed"
+    details: ["Log rotation might not be running.", "It started after the last release.", "Customers are getting errors."]
+    tried: ["restarted the service", "deleted some temp files", "checked monitoring"]
+    short: "{app} on {env} fails because the server disk is full[ ('{error}')]."
+    long: "{app} in {env} stopped working because the server's disk is full."
+    kb:
+      title: "Application down because the server disk is full"
+      cause: "Log rotation stopped and application logs filled the data volume."
+      steps: ["Free space by compressing or moving old logs off the volume", "Restart the application service and confirm it processes again", "Fix the logrotate configuration and add a disk usage alert at 80%"]
+
+  - id: T43
+    cat: Infrastructure & Config
+    sub: Server
+    service: App servers
+    apps: ["Intranet portal", "HR portal", "Timesheet app"]
+    env: [Prod, UAT]
+    group: Platform Ops
+    impacts: [High, Medium]
+    errors: ["HTTP 503"]
+    titles: ["{app} very slow - server CPU 100%", "{app} timing out", "{env} web server high CPU", "{app} returning errors[ ({error})]"]
+    symptoms:
+      - "{app} is extremely slow and the web server CPU is stuck at 100%"
+      - "pages in {app} time out[ with {error}] for everyone"
+      - "{app} in {env} is crawling, the w3wp process is using all the CPU"
+      - "the {app} server CPU spiked this morning and the site barely responds"
+    details: ["It started around 9 am.", "Restarting fixed it last week for a few hours.", "Memory looks normal."]
+    tried: ["restarted the browser", "checked the network", "asked colleagues"]
+    short: "{app} on {env} slow or timing out[ ({error})] with web server CPU at 100%."
+    long: "{app} in {env} is slow or times out because the web server CPU is saturated."
+    kb:
+      title: "Web application slow: IIS worker process at 100% CPU"
+      cause: "A runaway request or memory leak in the application pool keeps the w3wp process busy."
+      steps: ["Identify the busy application pool and capture a dump of the w3wp process for the developers", "Recycle the application pool to restore service", "Set a scheduled recycle and CPU limit on the pool and raise a problem ticket for the code fix"]
+
+  - id: T44
+    cat: Infrastructure & Config
+    sub: Database
+    service: Oracle DB
+    apps: ["Order service", "Billing service", "Oracle EBS"]
+    env: [Prod, UAT]
+    group: DBA
+    impacts: [High, Medium]
+    errors: ["ORA-12519"]
+    titles: ["{app} can't connect to database[ - {error}]", "Database connection errors in {env}", "{app} DB connections refused", "TNS no appropriate service handler"]
+    symptoms:
+      - "{app} in {env} fails to connect to the Oracle database[ with {error}]"
+      - "new database connections are refused with TNS no appropriate service handler found"
+      - "{app} keeps throwing DB connection errors under load"
+      - "users get database errors in {app}, the listener refuses connections"
+    details: ["It happens at peak hours.", "Restarting the app helps for a while.", "A new batch job went live this week."]
+    tried: ["restarted the app service", "checked the listener status", "reran the job"]
+    short: "{app} on {env} cannot open new Oracle connections[ ({error})]."
+    long: "{app} in {env} cannot open new connections to the Oracle database during peak load."
+    kb:
+      title: "ORA-12519: no appropriate service handler (connections exhausted)"
+      cause: "The database hit its PROCESSES or SESSIONS limit because a new job leaks connections."
+      steps: ["Check current sessions against the PROCESSES limit in v$resource_limit", "Kill idle sessions from the leaking job and increase PROCESSES and SESSIONS if justified", "Have the application team fix connection pooling in the job"]
+
+  - id: T45
+    cat: Infrastructure & Config
+    sub: Database
+    service: SQL Server
+    apps: ["Reporting service", "Billing service", "CRM database"]
+    env: [Prod, UAT]
+    group: DBA
+    impacts: [High, Medium]
+    errors: ["error 9002"]
+    titles: ["{app} database transaction log full", "SQL error[ {error}] in {app}", "{app} can't write to database", "{env} database log full - inserts failing"]
+    symptoms:
+      - "{app} fails on every insert, SQL says the transaction log for the database is full[ ({error})]"
+      - "the {app} database stopped accepting writes in {env}"
+      - "{app} throws The transaction log for database is full due to LOG_BACKUP"
+      - "writes to the {app} DB fail and the log drive is out of space"
+    details: ["Log backups may have failed over the weekend.", "Reads still work.", "The nightly job is stuck."]
+    tried: ["restarted the app", "checked disk space", "reran the failed job"]
+    short: "{app} database writes fail because the transaction log is full[ ({error})]."
+    long: "Writes to the {app} database in {env} fail because the transaction log is full."
+    kb:
+      title: "SQL Server transaction log full (error 9002)"
+      cause: "Log backups stopped running, so the log could not truncate and filled its drive."
+      steps: ["Take a transaction log backup to allow truncation", "Add space or a secondary log file if the drive is still full", "Fix and re-enable the log backup job and add an alert on log usage"]
+
+  - id: T46
+    cat: Infrastructure & Config
+    sub: Database
+    service: SQL Server
+    apps: ["Reporting service", "Billing service", "CRM database"]
+    env: [Prod, UAT, Dev]
+    group: DBA
+    impacts: [High, Medium]
+    errors: ["error 18456"]
+    titles: ["{app} login failed for service account", "{app} DB login failed[ {error}]", "Service account can't log in to database", "{app} down after password rotation"]
+    symptoms:
+      - "{app} can't connect, the SQL log shows Login failed for user svc_app[ ({error})]"
+      - "since the scheduled password rotation {app} in {env} fails to log in to the database"
+      - "the {app} service account is rejected by SQL Server"
+      - "{app} throws login failed errors for its service account"
+    details: ["Passwords for service accounts were rotated last night.", "Manual login with the new password works.", "Only {app} is affected."]
+    tried: ["restarted the service", "checked the account isn't locked", "re-ran the job"]
+    short: "{app} service account login to SQL Server fails[ ({error})]."
+    long: "{app} in {env} cannot log in to SQL Server with its service account."
+    kb:
+      title: "Login failed for a service account after password rotation (18456)"
+      cause: "The rotated password was not updated in the application's connection string or secret store."
+      steps: ["Confirm the failure reason in the SQL Server error log (state 8 means wrong password)", "Update the service account password in the key vault or connection string", "Restart the application service and verify it connects"]
+
+  - id: T47
+    cat: Infrastructure & Config
+    sub: Deployment config
+    service: Kubernetes
+    apps: ["Customer portal", "Order service", "Mobile API"]
+    env: [Prod, UAT, Dev]
+    group: Platform Eng
+    impacts: [High, Medium]
+    errors: ["502 Bad Gateway"]
+    titles: ["{app} returning 502 after release", "Bad gateway on {app}", "{app} down after deployment", "{env} {app} gateway errors"]
+    symptoms:
+      - "after tonight's deployment {app} returns a gateway error[ ({error})]"
+      - "{app} in {env} shows a gateway error on every page since the release"
+      - "the load balancer returns errors[ ({error})] for {app} after the config change"
+      - "{app} is down after the deployment, nginx logs show upstream connection refused"
+    details: ["The pods are running.", "The previous version worked.", "Health checks are failing."]
+    tried: ["restarted the pods", "cleared the CDN cache", "checked DNS"]
+    short: "{app} on {env} returns gateway errors[ ({error})] after a deployment."
+    long: "{app} in {env} returns gateway errors since the latest deployment."
+    kb:
+      title: "502 Bad Gateway after a deployment (wrong upstream port)"
+      cause: "The release changed the container port but the ingress or nginx upstream still points at the old port."
+      steps: ["Compare the service port in the release with the ingress upstream configuration", "Roll back the ingress configuration or correct the port and redeploy", "Add the port check to the release checklist and the smoke test"]
+
+  - id: T48
+    cat: Infrastructure & Config
+    sub: Deployment config
+    service: Kubernetes
+    apps: ["Customer portal", "Order service", "Mobile API", "Billing service"]
+    env: [Prod, UAT, Dev]
+    group: Platform Eng
+    impacts: [High, Medium]
+    errors: ["CrashLoopBackOff"]
+    titles: ["{app} pods in CrashLoopBackOff", "{app} won't start after release", "{app} service failing to start - missing config", "{env} {app} crash looping"]
+    symptoms:
+      - "{app} pods in {env} keep restarting[ with {error}] after the release"
+      - "{app} fails at startup with KeyError: PAYMENT_API_URL"
+      - "the new version of {app} crashes on start, logs say an environment variable is missing"
+      - "{app} deployment never becomes ready, pods restart every minute"
+    details: ["The config map was changed in the same release.", "The previous version is fine.", "Only {env} is affected."]
+    tried: ["redeployed", "restarted the pods", "checked the image tag"]
+    short: "{app} pods on {env} crash at startup[ ({error})] after a release."
+    long: "{app} pods in {env} crash at startup after the latest release."
+    kb:
+      title: "Pods crash-looping because of a missing environment variable"
+      cause: "The release removed or renamed a key in the ConfigMap or secret that the application needs at startup."
+      steps: ["Read the container logs of the crashing pod to find the missing variable", "Restore the key in the ConfigMap or secret and roll out the deployment again", "Add a startup config validation step to the pipeline"]
+
+  - id: T49
+    cat: Infrastructure & Config
+    sub: Certificates
+    service: Certificates
+    apps: ["Intranet portal", "Customer portal", "Timesheet app"]
+    env: [Prod, UAT]
+    group: Platform Ops
+    impacts: [High, Medium]
+    errors: ["NET::ERR_CERT_DATE_INVALID"]
+    titles: ["{app} shows your connection is not private", "Certificate expired on {app}", "{app} SSL error[ {error}]", "Browser security warning on {app}"]
+    symptoms:
+      - "{app} shows Your connection is not private[ with {error}]"
+      - "everyone gets a certificate warning when opening {app} today"
+      - "the SSL certificate for {app} seems to have expired this morning"
+      - "{app} won't load in Chrome because of a certificate date error"
+    details: ["It worked yesterday.", "Proceeding past the warning is blocked by policy.", "The API clients are failing too."]
+    tried: ["tried another browser", "cleared the cache", "checked the system clock"]
+    short: "{app} on {env} shows a certificate error[ ({error})]."
+    long: "Users get a certificate error on {app} in {env} and the certificate appears expired."
+    kb:
+      title: "Site certificate expired (ERR_CERT_DATE_INVALID)"
+      cause: "The TLS certificate was not renewed before its expiry date."
+      steps: ["Renew the certificate with the internal or public CA", "Install it and update the binding on the web server or load balancer", "Add the certificate to expiry monitoring with a 30-day alert"]
+
+  - id: T50
+    cat: Infrastructure & Config
+    sub: Certificates
+    service: Certificates
+    apps: ["Payments integration", "Mobile API", "Logistics API"]
+    env: [Prod, UAT]
+    group: Platform Eng
+    impacts: [High, Medium]
+    errors: ["unable to get local issuer certificate"]
+    titles: ["{app} SSL verification failing", "Certificate verify failed when calling {app}", "{app} clients get certificate errors", "TLS handshake errors on {app} after cert renewal"]
+    symptoms:
+      - "clients calling {app} fail with certificate verify failed[: {error}]"
+      - "after the certificate renewal our partners can't call {app}, TLS verification fails"
+      - "Python and Java clients reject the {app} certificate but browsers are fine"
+      - "{app} calls fail with an SSL handshake error since the cert was renewed"
+    details: ["Browsers don't show any warning.", "The certificate was renewed yesterday.", "Partner integrations are down."]
+    tried: ["restarted the service", "checked the expiry date", "tested with curl"]
+    short: "Clients calling {app} fail TLS verification[ ({error})] after a certificate renewal."
+    long: "Clients calling {app} in {env} fail TLS verification since the certificate was renewed."
+    kb:
+      title: "TLS verification fails: missing intermediate certificate"
+      cause: "The renewed certificate was installed without the intermediate CA chain."
+      steps: ["Check the served chain with openssl s_client -showcerts", "Install the full chain (leaf plus intermediate) on the server or load balancer", "Re-test with a non-browser client such as curl"]
+
+# ---------------------------------------------------------------------------
+# One hard negative per template: same keywords, different root cause.
+hard_negatives:
+  - {id: HN01, decoy_of: T01, cat: Access, sub: Password reset, service: Azure AD, app: "Self-service password reset portal", group: Identity L1, impacts: [Low],
+     titles: ["Password reset portal rejects my new password", "Self-service password reset not accepting password"],
+     bodies: ["I'm on the self-service password reset page and it keeps rejecting every new password I type, saying it doesn't meet requirements.", "The password reset portal lets me verify my identity but then says my new password can't be used."],
+     short: "Self-service password reset rejects the user's new password as non-compliant.",
+     long: "User can verify on the self-service password reset portal but every new password is rejected.",
+     steps: ["Explain the password policy (minimum 14 characters, no reuse of the last 24 passwords)", "Guide the user to choose a compliant passphrase and complete the reset"]}
+  - {id: HN02, decoy_of: T02, cat: Access, sub: Permissions, service: Active Directory, app: "Windows login", group: Identity L1, impacts: [Low],
+     titles: ["Account locked after coming back from leave", "Can't log in to Windows - account locked out?"],
+     bodies: ["I'm back from three months of leave and Windows says my account is locked or disabled.", "My account seems locked out since I returned from leave, the password is definitely right."],
+     short: "User cannot log in to Windows after returning from extended leave.",
+     long: "User returned from three months of leave and Windows reports the account as locked or disabled.",
+     steps: ["Confirm the return to work with HR", "Re-enable the AD account that the inactivity policy disabled and reset the password"]}
+  - {id: HN03, decoy_of: T03, cat: Access, sub: MFA, service: Azure AD, app: "Microsoft Authenticator", group: Identity L1, impacts: [Low],
+     titles: ["MFA codes from Authenticator not accepted", "Authenticator code always wrong"],
+     bodies: ["The six-digit code from Microsoft Authenticator is rejected every time on the sign-in page.", "My MFA verification codes keep failing, the sign-in page says the code is wrong."],
+     short: "Microsoft Authenticator one-time codes are rejected at sign-in.",
+     long: "The user's Authenticator one-time codes are rejected on every sign-in attempt.",
+     steps: ["Set the phone's date and time to automatic", "Sync the Authenticator time correction and retry the code"]}
+  - {id: HN04, decoy_of: T04, cat: Access, sub: SSO, service: Azure AD, app: "Microsoft 365", group: Identity L2, impacts: [Low],
+     titles: ["Sign-in blocked while travelling abroad", "Can't log in from hotel - sign-in blocked"],
+     bodies: ["I'm travelling and the Microsoft sign-in says my sign-in was blocked because it looks suspicious.", "While abroad I get Your sign-in was blocked when logging into Outlook, MFA never even shows."],
+     short: "User's sign-in is blocked as risky while travelling abroad.",
+     long: "User's sign-in to Microsoft 365 is blocked as suspicious while they travel abroad.",
+     steps: ["Verify with the user that the travel sign-ins are genuine", "Dismiss the user risk in Entra ID Protection and have the user complete MFA again"]}
+  - {id: HN05, decoy_of: T05, cat: Application, sub: Licence, service: Microsoft 365 Apps, app: "Teams", group: Software Licensing, impacts: [Low],
+     titles: ["Blocked from Teams - says I don't have access", "Can't access Microsoft 365 apps - account not licensed"],
+     bodies: ["When I sign in to Teams it says my account doesn't have access, it worked before I changed teams.", "Microsoft 365 blocks me from Teams and SharePoint saying my account isn't set up for it."],
+     short: "User is told their account has no access to Teams after a team change.",
+     long: "User cannot use Teams and is told the account has no access since moving teams.",
+     steps: ["Assign the Microsoft 365 licence with the Teams service plan enabled", "Have the user sign out and back in after 15 minutes"]}
+  - {id: HN06, decoy_of: T06, cat: Access, sub: Permissions, service: Salesforce, app: "Salesforce", group: CRM Support, impacts: [Low],
+     titles: ["Salesforce login not working for me", "Single sign-on to Salesforce fails for one user"],
+     bodies: ["SSO to Salesforce works for my team but I get an error saying my user is inactive.", "I can't log into Salesforce through single sign-on, colleagues can, the page says the user is frozen."],
+     short: "Salesforce SSO fails for one user whose Salesforce user is inactive.",
+     long: "One user cannot sign in to Salesforce through SSO while the rest of the team can.",
+     steps: ["Unfreeze or reactivate the user in Salesforce Setup under Users", "Confirm the federation ID matches the user's UPN"]}
+  - {id: HN07, decoy_of: T07, cat: Access, sub: Password reset, service: SAP ERP, app: "SAP GUI", group: SAP Basis, impacts: [Low],
+     titles: ["SAP login fails after password change", "Can't log in to SAP after changing password"],
+     bodies: ["Since I changed my password I can't log in to SAP GUI. It says User is locked, please notify the person responsible.", "After my password change SAP GUI login fails, I typed the old password too many times and now it says user locked."],
+     short: "SAP GUI user locked after repeated failed logons following a password change.",
+     long: "User cannot log in to SAP GUI after a password change because the SAP user is locked.",
+     steps: ["Unlock the user in transaction SU01", "Reset the SAP initial password and share it through the approved channel"]}
+  - {id: HN08, decoy_of: T08, cat: Infrastructure & Config, sub: Server, service: File Services, app: "Finance shared drive", group: Platform Ops, impacts: [High, Medium],
+     titles: ["Shared drive not accessible for the team", "Finance shared drive error for everyone"],
+     bodies: ["The Finance shared drive gives an error for the whole team, it says the network path was not found.", "Nobody can open the shared drive since 10 am, Windows says the path is not available."],
+     short: "Finance shared drive unreachable for the whole team; network path not found.",
+     long: "The whole team cannot reach the Finance shared drive and Windows reports the network path is not found.",
+     steps: ["Restore the file server service on fs01 that stopped after patching", "Confirm the share is reachable and close the related monitoring alert"]}
+  - {id: HN09, decoy_of: T09, cat: Application, sub: Error message, service: SharePoint Online, app: "Project site", group: Collaboration L2, impacts: [Low],
+     titles: ["SharePoint project site link not working", "Can't open SharePoint site from Teams link"],
+     bodies: ["The SharePoint project site link from our Teams channel now shows 404 FILE NOT FOUND.", "I can't open the project site on SharePoint, the link says the page doesn't exist."],
+     short: "SharePoint project site link returns 404 not found.",
+     long: "The SharePoint project site link from Teams returns a 404 not found page.",
+     steps: ["Find the site's new URL after the rename in the SharePoint admin center", "Update the Teams tab and bookmarks with the new link"]}
+  - {id: HN10, decoy_of: T10, cat: Application, sub: Crash, service: Microsoft 365 Apps, app: "Excel", group: Desktop Support, impacts: [Low],
+     titles: ["Excel crashes opening one workbook", "Excel closes when I open the budget file"],
+     bodies: ["Excel crashes every time I open one particular budget workbook, other files are fine.", "Only one Excel file makes Excel close, it says it found unreadable content."],
+     short: "Excel crashes on one specific budget workbook reporting unreadable content.",
+     long: "Excel crashes or reports unreadable content when opening one specific budget workbook.",
+     steps: ["Open the workbook with File > Open > Open and Repair", "Restore the previous version from OneDrive version history if the repair fails"]}
+  - {id: HN11, decoy_of: T11, cat: Application, sub: Error message, service: Power BI, app: "Power BI service", group: BI Support, impacts: [Low, Medium],
+     titles: ["Power BI report not refreshing", "Power BI scheduled refresh failed"],
+     bodies: ["Power BI says the scheduled refresh failed because the data source credentials are invalid.", "My Power BI dataset stopped refreshing, the error mentions the on-premises gateway."],
+     short: "Power BI dataset scheduled refresh fails with a credentials or gateway error.",
+     long: "The Power BI dataset's scheduled refresh fails with a data source credentials or gateway error.",
+     steps: ["Update the data source credentials in the dataset settings", "Restart the on-premises data gateway service and re-run the refresh"]}
+  - {id: HN12, decoy_of: T12, cat: Application, sub: Performance, service: Salesforce, app: "Salesforce", group: CRM Support, impacts: [High],
+     titles: ["Salesforce slow for everyone", "Salesforce very slow across the company"],
+     bodies: ["Salesforce is very slow for the whole sales team in every browser today.", "Everyone in the office says Salesforce takes ages to load since this morning."],
+     short: "Salesforce is slow for the whole sales team in every browser.",
+     long: "Salesforce is slow for all users across browsers since this morning.",
+     steps: ["Check trust.salesforce.com for an active performance incident on our instance", "Communicate the vendor incident to users and monitor until Salesforce resolves it"]}
+  - {id: HN13, decoy_of: T13, cat: Application, sub: Error message, service: SAP ERP, app: "SAP GUI", group: SAP Basis, impacts: [Low],
+     titles: ["SAP hangs when printing", "SAP GUI not responding on print"],
+     bodies: ["SAP GUI freezes every time I try to print a document, the export works fine.", "When I print from SAP the session goes to not responding."],
+     short: "SAP GUI stops responding whenever the user prints.",
+     long: "SAP GUI stops responding when the user prints, while exports work.",
+     steps: ["Set the correct frontend output device in the user's SAP defaults (SU3)", "Reinstall the printer driver on the laptop"]}
+  - {id: HN14, decoy_of: T14, cat: Access, sub: Permissions, service: Oracle EBS, app: "Oracle EBS", group: ERP Support, impacts: [Low],
+     titles: ["Oracle EBS login error", "Can't log into Oracle apps"],
+     bodies: ["Oracle EBS says my user account is inactive when I log in, so the forms never open.", "I get an error on the Oracle applications login page and can't get to the forms."],
+     short: "Oracle EBS login fails because the user account is inactive.",
+     long: "User cannot log in to Oracle EBS because the account is reported as inactive.",
+     steps: ["Remove the end date on the user's EBS account in the System Administrator responsibility", "Reassign the required responsibilities"]}
+  - {id: HN15, decoy_of: T15, cat: Application, sub: Error message, service: SharePoint Online, app: "Excel", group: Collaboration L2, impacts: [Low],
+     titles: ["Excel file read-only on SharePoint", "Can't edit the team workbook - checked out"],
+     bodies: ["The workbook in our SharePoint library opens read-only and says it is checked out to a colleague who is on leave.", "Excel won't let me edit the shared file because it's checked out to someone else."],
+     short: "Shared Excel workbook read-only because it is checked out to an absent colleague.",
+     long: "A shared Excel workbook opens read-only because it is checked out to a colleague on leave.",
+     steps: ["Have a site owner discard or override the check-out in the document library", "Turn off Require check out on the library if the team agrees"]}
+  - {id: HN16, decoy_of: T16, cat: Application, sub: Error message, service: Procurement portal, app: "Procurement portal", group: Vendor Management, impacts: [High],
+     titles: ["Procurement portal not loading", "Can't access procurement portal"],
+     bodies: ["The procurement portal shows a maintenance page for everyone and we need to approve POs.", "Procurement portal returns a service unavailable error since this morning for all of us."],
+     short: "Procurement portal unavailable for all users, showing a maintenance page.",
+     long: "The procurement portal is unavailable for every user and shows a maintenance page.",
+     steps: ["Confirm with the vendor that the portal's maintenance window overran", "Share the vendor's ETA with users and close once the portal is back"]}
+  - {id: HN17, decoy_of: T17, cat: Application, sub: Error message, service: Adobe Admin Console, app: "Adobe Acrobat Pro", group: Desktop Support, impacts: [Low],
+     titles: ["Adobe Acrobat can't open PDF", "Acrobat error opening file"],
+     bodies: ["Adobe Acrobat says There was an error opening this document, the file is damaged, for a PDF from a vendor.", "One PDF won't open in Acrobat Pro, it says the file is damaged and could not be repaired."],
+     short: "Acrobat Pro reports one vendor PDF as damaged and cannot open it.",
+     long: "Acrobat Pro cannot open one vendor PDF and reports the file as damaged.",
+     steps: ["Ask the sender to re-send the PDF, since the mail gateway size limit truncated the attachment", "Open it from the original source link instead of the email attachment"]}
+  - {id: HN18, decoy_of: T18, cat: Application, sub: Error message, service: Microsoft 365 Apps, app: "Word", group: Desktop Support, impacts: [Low],
+     titles: ["Word opens everything read-only", "Office files open in Protected View and can't edit"],
+     bodies: ["Every attachment I open in Word is read-only with a yellow Protected View bar.", "Office opens all downloaded files in Protected View and I can't edit them."],
+     short: "Downloaded Office files open read-only in Protected View.",
+     long: "Every downloaded Office file opens read-only in Protected View.",
+     steps: ["Explain Protected View for internet files and use Enable Editing for trusted files", "Add the internal SharePoint site to Trusted Locations if needed"]}
+  - {id: HN19, decoy_of: T19, cat: Network, sub: VPN, service: VPN, app: "GlobalProtect", group: Network Ops, impacts: [Low],
+     titles: ["GlobalProtect can't connect to portal", "VPN portal not found"],
+     bodies: ["GlobalProtect says the portal address cannot be reached, I'm still using the old portal name.", "My VPN can't find the portal since the VPN was migrated last weekend."],
+     short: "GlobalProtect cannot reach the VPN portal address after a migration.",
+     long: "GlobalProtect cannot reach the configured VPN portal since the VPN migration.",
+     steps: ["Update the portal address in GlobalProtect to the new portal", "Reconnect and confirm the gateway connects"]}
+  - {id: HN20, decoy_of: T20, cat: Network, sub: VPN, service: VPN, app: "Cisco AnyConnect", group: Network Ops, impacts: [Low],
+     titles: ["VPN disconnects every 8 hours", "VPN logs me out at the end of the day"],
+     bodies: ["My VPN disconnects exactly after 8 hours and I have to log in again.", "AnyConnect drops in the evening every day at the same time and asks for my password."],
+     short: "AnyConnect VPN disconnects after exactly 8 hours and requires login.",
+     long: "The user's AnyConnect VPN disconnects after exactly 8 hours every day.",
+     steps: ["Explain the 8-hour VPN session limit set by security policy", "Ask the user to reconnect and raise an exception request only if business-justified"]}
+  - {id: HN21, decoy_of: T21, cat: Hardware, sub: Laptop, service: Endpoint, app: "Lenovo ThinkPad", group: Desktop Support, impacts: [Low],
+     titles: ["No Wi-Fi networks showing on laptop", "Laptop can't see any Wi-Fi"],
+     bodies: ["My laptop doesn't show any Wi-Fi networks at all, not even the guest one.", "The Wi-Fi icon disappeared and the laptop can't find any wireless network."],
+     short: "Laptop shows no Wi-Fi networks at all.",
+     long: "The user's laptop does not list any Wi-Fi networks and the Wi-Fi icon is missing.",
+     steps: ["Enable the wireless adapter in Device Manager, which was disabled", "Update the Wi-Fi driver if the adapter keeps disappearing"]}
+  - {id: HN22, decoy_of: T22, cat: Hardware, sub: Peripherals, service: Endpoint, app: "Teams Room console", group: AV Support, impacts: [Medium],
+     titles: ["Meeting room screen won't connect", "Teams Room device offline in conference room"],
+     bodies: ["The Teams Room console in the 3rd floor conference room shows no network.", "The meeting room display says offline, the Wi-Fi in the room seems fine for laptops."],
+     short: "Teams Room console in a conference room shows offline.",
+     long: "The Teams Room console in the conference room shows no network while laptops connect fine.",
+     steps: ["Re-seat the Teams Room console's network cable, which was unplugged during cleaning", "Restart the console and confirm it signs in"]}
+  - {id: HN23, decoy_of: T23, cat: Network, sub: VPN, service: VPN, app: "Intranet portal", group: Service Desk, impacts: [Low],
+     titles: ["Intranet portal not opening from home", "Can't reach the intranet site"],
+     bodies: ["The intranet portal says the site can't be reached when I work from home.", "I can't open the intranet portal today, I'm at home and other websites work."],
+     short: "Intranet portal unreachable while the user works from home.",
+     long: "The user cannot reach the intranet portal from home while other websites work.",
+     steps: ["Explain that the intranet is internal-only and connect to the VPN first", "Retest the intranet link after the VPN connects"]}
+  - {id: HN24, decoy_of: T24, cat: Network, sub: Firewall, service: Proxy, app: "Web browser", group: Network Security, impacts: [Low],
+     titles: ["Websites not loading in browser", "Internet not working in Chrome but Teams works"],
+     bodies: ["Websites don't load in Chrome or Edge but Teams and Outlook work fine.", "My browser can't open any website, it says the proxy server is refusing connections."],
+     short: "Browsers cannot load websites with a proxy error while Teams works.",
+     long: "Browsers fail to load any website with a proxy error while Teams and Outlook work.",
+     steps: ["Remove the manual proxy setting and restore automatic proxy (PAC) configuration", "Restart the browser and retest"]}
+  - {id: HN25, decoy_of: T25, cat: Application, sub: Error message, service: Payments integration, app: "Payments integration", group: Integration Support, impacts: [High, Medium],
+     titles: ["Payments integration calls to vendor failing", "Vendor API returning unauthorized"],
+     bodies: ["Our payments integration calls to the vendor fail with HTTP 401 Unauthorized since today.", "The vendor API rejects our requests with invalid API key."],
+     short: "Payments integration calls to the vendor fail with HTTP 401 Unauthorized.",
+     long: "The payments integration's calls to the vendor API fail with HTTP 401 Unauthorized.",
+     steps: ["Generate a new API key in the vendor portal because the old one expired", "Store the key in the key vault and restart the integration"]}
+  - {id: HN26, decoy_of: T26, cat: Application, sub: Error message, service: Zoom, app: "Zoom", group: Desktop Support, impacts: [Low],
+     titles: ["Zoom no audio in meetings", "Can't hear anyone on Zoom"],
+     bodies: ["I can join Zoom meetings but I can't hear anyone and they can't hear me.", "Zoom connects fine but the audio doesn't work in client calls."],
+     short: "Zoom joins meetings but the user has no audio in either direction.",
+     long: "Zoom meetings connect but the user cannot hear or be heard.",
+     steps: ["Select the correct speaker and microphone in Zoom audio settings and run the audio test", "Allow Zoom microphone access in Windows privacy settings"]}
+  - {id: HN27, decoy_of: T27, cat: Email & Collaboration, sub: Outlook, service: Exchange Online, app: "Outlook", group: Messaging L1, impacts: [Low],
+     titles: ["Outlook not receiving some emails", "Emails missing from inbox"],
+     bodies: ["I'm not getting emails from one client in Outlook but they say they sent them.", "Some emails never show up in my Outlook inbox although Outlook is connected."],
+     short: "Emails from one sender never appear in the user's Outlook inbox.",
+     long: "Emails from one external sender never reach the user's Outlook inbox although Outlook is connected.",
+     steps: ["Check the user's inbox rules and remove the rule that moves the sender's mail out of the inbox", "Run a message trace to confirm delivery"]}
+  - {id: HN28, decoy_of: T28, cat: Email & Collaboration, sub: Outlook, service: Exchange Online, app: "Outlook", group: Messaging L1, impacts: [Low],
+     titles: ["Can't send email with attachment", "Email bounces - message too large"],
+     bodies: ["My email to the auditor keeps bouncing back saying the message is too large.", "Outlook won't send my email with the presentation attached."],
+     short: "User's email with a large attachment bounces as too large.",
+     long: "The user's email with a large attachment bounces because the message is too large.",
+     steps: ["Explain the 25 MB attachment limit", "Share the file as a OneDrive link instead of an attachment"]}
+  - {id: HN29, decoy_of: T29, cat: Email & Collaboration, sub: Teams, service: Microsoft Teams, app: "Teams", group: Collaboration L2, impacts: [High],
+     titles: ["Teams not loading for anyone", "Teams down for the whole office"],
+     bodies: ["Teams is not loading for anyone on our floor, chats and meetings fail.", "Nobody can use Teams today, it shows an error loading conversations."],
+     short: "Teams fails to load chats and meetings for everyone in the office.",
+     long: "Teams chats and meetings fail for everyone in the office.",
+     steps: ["Check the Microsoft 365 Service health dashboard for an active Teams incident", "Communicate the incident to users and track Microsoft's updates until resolved"]}
+  - {id: HN30, decoy_of: T30, cat: Hardware, sub: Peripherals, service: Endpoint, app: "Laptop camera", group: Desktop Support, impacts: [Low],
+     titles: ["Teams camera not working", "Camera black in Teams meetings"],
+     bodies: ["My camera shows a black screen in Teams meetings and doesn't work anywhere.", "Teams says no camera found and the camera app shows black too."],
+     short: "Laptop camera shows black in Teams and every other app.",
+     long: "The user's laptop camera shows a black image in Teams and in the Camera app.",
+     steps: ["Open the physical privacy shutter or enable the camera with the function key", "Enable camera access in Windows privacy settings"]}
+  - {id: HN31, decoy_of: T31, cat: Email & Collaboration, sub: Calendar, service: Exchange Online, app: "Outlook Calendar", group: Messaging L1, impacts: [Low],
+     titles: ["Meeting times wrong in calendar", "Outlook calendar showing wrong times"],
+     bodies: ["All my meetings show up five and a half hours off in my Outlook calendar.", "Meeting invites appear at the wrong time in my calendar since I came back from London."],
+     short: "Outlook calendar shows all meetings at the wrong time.",
+     long: "All meetings in the user's Outlook calendar show at the wrong time since a trip.",
+     steps: ["Set the correct time zone in Outlook options and Windows", "Update the mailbox regional settings in Outlook on the web"]}
+  - {id: HN32, decoy_of: T32, cat: Hardware, sub: Peripherals, service: Endpoint, app: "Room booking panel", group: AV Support, impacts: [Low],
+     titles: ["Meeting room screen not showing bookings", "Room panel outside conference room blank"],
+     bodies: ["The booking panel outside the board room shows no meetings although the room is booked.", "The room display panel isn't updating with today's bookings."],
+     short: "Room booking panel outside the board room shows no bookings.",
+     long: "The booking panel outside the board room does not show the room's bookings.",
+     steps: ["Re-authenticate the room panel with the room mailbox account", "Restart the panel and confirm it shows the calendar"]}
+  - {id: HN33, decoy_of: T33, cat: Email & Collaboration, sub: Calendar, service: Exchange Online, app: "Outlook Calendar", group: Messaging L1, impacts: [Low],
+     titles: ["Team shared calendar not showing in Outlook", "Can't see the team calendar"],
+     bodies: ["The team's shared calendar doesn't appear in my Outlook calendar list.", "I was told to use the team calendar but it doesn't show up in Outlook."],
+     short: "Team shared calendar not visible in the user's Outlook.",
+     long: "The team's shared calendar does not appear in the user's Outlook calendar list.",
+     steps: ["Have the calendar owner share the calendar with the user with the right permission", "Open the shared calendar from Outlook > Add calendar > From address book"]}
+  - {id: HN34, decoy_of: T34, cat: Email & Collaboration, sub: Outlook, service: Exchange Online, app: "Outlook", group: Security Operations, impacts: [Low],
+     titles: ["Can't send any emails - restricted", "Emails bouncing - sender restricted"],
+     bodies: ["All my emails bounce back saying I'm restricted from sending, even to colleagues.", "Outlook says my account has been blocked from sending email."],
+     short: "User is blocked from sending any email; all messages bounce as restricted.",
+     long: "Every email the user sends bounces because the account is restricted from sending.",
+     steps: ["Confirm whether the account was compromised or flagged for outbound spam and reset the password", "Remove the user from Restricted entities in Microsoft Defender after the investigation"]}
+  - {id: HN35, decoy_of: T35, cat: Hardware, sub: Laptop, service: Endpoint, app: "Dell Latitude", group: Desktop Support, impacts: [Low],
+     titles: ["Laptop stuck at startup repair", "Laptop won't boot after update"],
+     bodies: ["After updates my laptop keeps going to Preparing Automatic Repair and never boots.", "The laptop boots to a blue repair screen in a loop since last night's update."],
+     short: "Laptop stuck in an automatic repair loop after updates.",
+     long: "The user's laptop loops on Preparing Automatic Repair after last night's updates.",
+     steps: ["Boot to Windows Recovery and uninstall the latest quality update", "Reimage the laptop if recovery fails, after backing up data"]}
+  - {id: HN36, decoy_of: T36, cat: Hardware, sub: Laptop, service: Endpoint, app: "HP EliteBook", group: Desktop Support, impacts: [Low],
+     titles: ["Laptop battery drains very fast", "Battery only lasts an hour"],
+     bodies: ["My laptop battery goes from full to 10% in about an hour even when idle.", "The battery drains very quickly when I'm not plugged in."],
+     short: "Laptop battery drains from full in about an hour.",
+     long: "The user's laptop battery drains from full to almost empty in about an hour.",
+     steps: ["Check battery usage by app and stop the sync tool that runs at high CPU", "Set the power mode to balanced and reduce screen brightness"]}
+  - {id: HN37, decoy_of: T37, cat: Hardware, sub: Laptop, service: Endpoint, app: "Lenovo ThinkPad", group: Desktop Support, impacts: [Low],
+     titles: ["Laptop very slow", "Laptop slow and freezing"],
+     bodies: ["My laptop has become very slow and freezes when I open a few apps.", "Everything is slow on my laptop, Task Manager shows memory at 95%."],
+     short: "Laptop slow and freezing with memory near 95%.",
+     long: "The user's laptop is slow and freezes with memory use around 95%.",
+     steps: ["Free disk space and remove unused startup apps", "Request a RAM upgrade if memory stays above 90% in normal use"]}
+  - {id: HN38, decoy_of: T38, cat: Hardware, sub: Printer, service: Print Services, app: "Floor printer", group: Desktop Support, impacts: [Low],
+     titles: ["Printer printing strange characters", "Printouts are blank or garbled"],
+     bodies: ["The printer prints pages of random symbols instead of my document.", "My print jobs come out blank or with strange characters."],
+     short: "Printer outputs garbled characters or blank pages.",
+     long: "The user's print jobs come out as random characters or blank pages.",
+     steps: ["Remove the generic driver and install the correct PCL6 driver for the printer model", "Print a test page to confirm"]}
+  - {id: HN39, decoy_of: T39, cat: Hardware, sub: Printer, service: Print Services, app: "MFP", group: Desktop Support, impacts: [Low, Medium],
+     titles: ["Scan to folder fails", "Scanner can't save to network folder"],
+     bodies: ["Scanning to the network folder on the 2nd floor printer fails with an access error.", "The scanner says it can't write to the shared scan folder."],
+     short: "Scan to network folder fails with an access error.",
+     long: "Scanning to the shared network folder from the floor printer fails with an access error.",
+     steps: ["Grant the scanner's service account write access to the scan share", "Send a test scan to the folder"]}
+  - {id: HN40, decoy_of: T40, cat: Hardware, sub: Peripherals, service: Endpoint, app: "External monitor", group: Desktop Support, impacts: [Low],
+     titles: ["Monitor flickering", "Screen flickers and goes black"],
+     bodies: ["My external monitor flickers and goes black for a second every few minutes, even without the dock.", "The monitor on my desk keeps flickering, also with a direct HDMI cable."],
+     short: "External monitor flickers and blanks even without the dock.",
+     long: "The user's external monitor flickers and goes black even on a direct cable.",
+     steps: ["Replace the HDMI or DisplayPort cable", "Swap the monitor if flickering continues with a new cable"]}
+  - {id: HN41, decoy_of: T41, cat: Hardware, sub: Peripherals, service: Endpoint, app: "Logitech keyboard", group: Desktop Support, impacts: [Low],
+     titles: ["Wireless mouse lagging", "Keyboard and mouse not responding properly"],
+     bodies: ["My wireless mouse and keyboard lag and miss clicks.", "The Logitech wireless keyboard keeps missing keystrokes."],
+     short: "Wireless keyboard and mouse lag and miss input.",
+     long: "The user's wireless keyboard and mouse lag and miss keystrokes and clicks.",
+     steps: ["Move the USB receiver to a front port or an extension close to the devices", "Replace the batteries in the keyboard and mouse"]}
+  - {id: HN42, decoy_of: T42, cat: Infrastructure & Config, sub: Server, service: App servers, app: "Billing service", group: Platform Ops, impacts: [High, Medium],
+     titles: ["Billing service crashed on server", "Billing service keeps dying"],
+     bodies: ["The billing service on the prod server keeps getting killed, the kernel log mentions out of memory.", "Billing service crashed again, the server ran out of memory overnight."],
+     short: "Billing service on the server is repeatedly killed for running out of memory.",
+     long: "The billing service is repeatedly killed on the production server because it runs out of memory.",
+     steps: ["Restart the service and capture memory usage over time", "Fix the memory leak or raise the container memory limit after review"]}
+  - {id: HN43, decoy_of: T43, cat: Infrastructure & Config, sub: Database, service: SQL Server, app: "Timesheet app", group: DBA, impacts: [High, Medium],
+     titles: ["Timesheet app very slow", "Timesheet pages slow to load"],
+     bodies: ["The timesheet app takes 30 seconds to load the weekly view while the web server CPU is low.", "Timesheet app is slow for everyone, the DBA says a query is doing full table scans."],
+     short: "Timesheet app slow for everyone while web server CPU stays low.",
+     long: "The timesheet app is slow for every user while the web server CPU stays low.",
+     steps: ["Add the missing index on the timesheet entries table", "Update statistics and verify the page load time"]}
+  - {id: HN44, decoy_of: T44, cat: Infrastructure & Config, sub: Database, service: Oracle DB, app: "Order service", group: DBA, impacts: [High, Medium],
+     titles: ["Order service can't connect to Oracle", "ORA error connecting to database"],
+     bodies: ["The order service fails to connect to Oracle with ORA-28001: the password has expired.", "Database login for the app user fails, Oracle says the password expired."],
+     short: "Order service cannot connect to Oracle; the application user's password expired.",
+     long: "The order service cannot connect to Oracle because the application user's password has expired.",
+     steps: ["Reset the application schema password and set a non-expiring profile for service accounts", "Update the password in the application secret and restart"]}
+  - {id: HN45, decoy_of: T45, cat: Infrastructure & Config, sub: Database, service: SQL Server, app: "Reporting service", group: DBA, impacts: [Medium],
+     titles: ["Reporting database queries timing out", "Reports timing out in reporting service"],
+     bodies: ["Reports in the reporting service time out and SQL shows a long-running blocking session.", "Queries on the reporting database hang, there's a lock held by an old session."],
+     short: "Reporting database queries time out behind a blocking session.",
+     long: "Queries on the reporting database time out because an old session holds a blocking lock.",
+     steps: ["Identify and kill the blocking session after checking with the job owner", "Reschedule the heavy job outside business hours"]}
+  - {id: HN46, decoy_of: T46, cat: Infrastructure & Config, sub: Database, service: SQL Server, app: "Reporting service", group: DBA, impacts: [Medium],
+     titles: ["Login failed after database restore", "Reporting service can't open database after restore"],
+     bodies: ["After the database was restored from backup, the app gets Cannot open database requested by the login.", "The reporting service login works on the server but fails on the restored database."],
+     short: "Reporting service cannot open the database after a restore.",
+     long: "After a restore from backup the reporting service login cannot open its database.",
+     steps: ["Fix the orphaned database user with ALTER USER WITH LOGIN", "Retest the application connection"]}
+  - {id: HN47, decoy_of: T47, cat: Infrastructure & Config, sub: Server, service: Kubernetes, app: "Customer portal", group: Platform Eng, impacts: [High],
+     titles: ["Customer portal gateway timeout", "504 errors on customer portal checkout"],
+     bodies: ["The customer portal shows 504 Gateway Timeout on the checkout page, other pages work.", "Checkout on the customer portal times out with a 504 since the traffic spike."],
+     short: "Customer portal checkout returns 504 Gateway Timeout during a traffic spike.",
+     long: "The customer portal checkout returns 504 Gateway Timeout since a traffic spike.",
+     steps: ["Scale out the checkout service pods to handle the traffic spike", "Raise the gateway timeout only after the backend latency is understood"]}
+  - {id: HN48, decoy_of: T48, cat: Infrastructure & Config, sub: Deployment config, service: Kubernetes, app: "Order service", group: Platform Eng, impacts: [High, Medium],
+     titles: ["Order service pods not starting - ImagePullBackOff", "Deployment stuck, can't pull image"],
+     bodies: ["The new order service pods are stuck in ImagePullBackOff after the release.", "Kubernetes can't pull the order service image, it says unauthorized from the registry."],
+     short: "Order service pods stuck in ImagePullBackOff after a release.",
+     long: "New order service pods cannot pull their image and stay in ImagePullBackOff.",
+     steps: ["Renew the registry pull secret in the namespace", "Restart the rollout and confirm the pods start"]}
+  - {id: HN49, decoy_of: T49, cat: Infrastructure & Config, sub: Certificates, service: Certificates, app: "Intranet portal", group: Platform Ops, impacts: [Low],
+     titles: ["Certificate warning on intranet portal", "Security warning: certificate name mismatch"],
+     bodies: ["I get a certificate warning when opening the intranet portal using the server name from an old bookmark.", "Chrome says the certificate is not valid for this name when I open the portal."],
+     short: "Certificate name-mismatch warning when the user opens the intranet by an old name.",
+     long: "The user gets a certificate name-mismatch warning when opening the intranet from an old bookmark.",
+     steps: ["Use the correct fully qualified URL that matches the certificate", "Update the old bookmark or redirect the short name to the FQDN"]}
+  - {id: HN50, decoy_of: T50, cat: Infrastructure & Config, sub: Certificates, service: Certificates, app: "Mobile API", group: Platform Eng, impacts: [Medium],
+     titles: ["Mobile API calls failing with SSL error for one partner", "TLS handshake failing for partner"],
+     bodies: ["One partner's calls to the mobile API fail with an SSL handshake error since we disabled TLS 1.0.", "A legacy client can't connect to the API anymore, the handshake fails on protocol version."],
+     short: "One partner's calls to the mobile API fail the TLS handshake after TLS 1.0 was disabled.",
+     long: "A legacy partner client fails the TLS handshake with the mobile API since TLS 1.0 was disabled.",
+     steps: ["Confirm from the load balancer logs that the client only supports TLS 1.0", "Ask the partner to upgrade to TLS 1.2 and agree a temporary exception only if security approves"]}
+
+# ---------------------------------------------------------------------------
+# 50 vague incidents and service requests. No duplicate group, no KB article.
+general_requests:
+  needs_triage:
+    - ["Nothing works", "Nothing is working on my laptop today. Please help."]
+    - ["Computer acting weird", "My computer is acting weird since this morning, can someone look at it?"]
+    - ["Help!!", "Help please, I can't do my work."]
+    - ["System down?", "Is the system down? Nothing loads for me."]
+    - ["Issue with my laptop", "There's an issue with my laptop again, same as last time."]
+    - ["Not working", "It's not working again. Please fix."]
+    - ["Error on screen", "I get some error on the screen when I start, didn't note it down."]
+    - ["Everything slow", "Everything is slow today."]
+    - ["Can't do anything", "Can't do anything on my PC, please call me."]
+    - ["Problem with access", "I have a problem with access, please help."]
+    - ["Laptop issue", "Laptop issue, please check."]
+    - ["Still broken", "The thing you fixed last week is broken again."]
+    - ["Urgent issue", "Urgent issue, please call back."]
+    - ["Something wrong", "Something seems wrong, not sure if it's email or the internet."]
+    - ["Screen problem", "Something is wrong with the screen."]
+    - ["Need help ASAP", "Need help ASAP with my system."]
+    - ["Weird popup", "I keep getting a weird popup, not sure what it is."]
+    - ["Login problem", "Login problem, can't get in."]
+    - ["Doesn't work after update", "After the update things don't work properly."]
+    - ["Please call me", "Please call me regarding my computer."]
+  software_install: ["Python", "Visual Studio Code", "7-Zip", "Notepad++", "Git", "Postman", "Tableau Reader", "Slack", "R and RStudio", "Microsoft Visio"]
+  install_reasons: ["a data analysis project", "a client deliverable", "my new role", "the training next week", "working with the vendor's files"]
+  new_equipment: ["second monitor", "new headset", "replacement mouse", "laptop bag", "docking station", "ergonomic keyboard", "webcam", "new laptop"]
+  account_request:
+    - ["Account for new joiner", "Please create an AD account and email for our new joiner starting Monday.", "new joiner account"]
+    - ["Jira access for intern", "Our intern needs access to the PROJ Jira project.", "Jira access"]
+    - ["Add me to distribution list", "Please add me to the sales-india distribution list.", "distribution list membership"]
+    - ["VPN access for contractor", "The new contractor in my team needs VPN access.", "VPN access"]
+    - ["SAP account for new hire", "New hire in Finance needs an SAP account with AP clerk role.", "SAP account"]
+    - ["GitHub org access", "Please add me to the company GitHub organisation.", "GitHub organisation access"]
+  how_to:
+    - ["How to set out of office", "How do I set an out of office reply in Outlook?", "setting an out-of-office reply"]
+    - ["How to share my calendar", "How can I share my calendar with my team?", "sharing a calendar"]
+    - ["How to map a network drive", "How do I map the projects network drive on my laptop?", "mapping a network drive"]
+    - ["Change Teams background", "How do I change my background in Teams meetings?", "changing the Teams background"]
+    - ["Email signature setup", "How do I set up the new company email signature?", "setting up the email signature"]
+    - ["Connect to printer", "How do I add the printer on my floor to my laptop?", "adding a floor printer"]
