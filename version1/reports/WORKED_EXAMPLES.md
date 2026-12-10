@@ -31,7 +31,7 @@ PII redacted before processing: EMP_ID.
 | Subcategory | VPN Connectivity | 0.934 |
 | Priority | P1 | 0.85 |
 
-Driven by terms: vpn, globalprotect, globalprotect vpn, vpn says, says available, pool. Priority rationale: impact 'organisation-wide' (4) + urgency 'customer impact' (3) + 1 (shared-service outage) = 8 -> P1.
+Driven by terms: vpn, globalprotect vpn, globalprotect, vpn says, address pool, pool. Priority rationale: impact 'organisation-wide' (4) + urgency 'customer impact' (3) + 1 (shared-service outage) = 8 -> P1.
 
 ### Similar historical tickets (top 5)
 
@@ -103,7 +103,7 @@ PII redacted before processing: PHONE.
 | Subcategory | Outlook Sync / Prompts | 0.968 |
 | Priority | P4 | 0.85 |
 
-Driven by terms: outlook, password prompt, outlook keeps, disconnected, arrive, shows disconnected. Priority rationale: impact 'single user' (1) + urgency 'not urgent' (-1) - 2 (non-production) = -2 -> P4.
+Driven by terms: outlook, password prompt, outlook keeps, disconnected, outlook shows, disconnected new. Priority rationale: impact 'single user' (1) + urgency 'not urgent' (-1) - 2 (non-production) = -2 -> P4.
 
 ### Similar historical tickets (top 5)
 
@@ -165,7 +165,7 @@ PII redacted before processing: IP.
 | Subcategory | SSO / Login Error | 0.815 |
 | Priority | P3 | 0.85 |
 
-Driven by terms: tableau, single, single sign, broken, sign broken, sign. Priority rationale: impact 'single user' (1) + urgency 'blocking / deadline' (2) = 3 -> P3.
+Driven by terms: tableau, single, single sign, sign broken, broken, sign. Priority rationale: impact 'single user' (1) + urgency 'blocking / deadline' (2) = 3 -> P3.
 
 ### Similar historical tickets (top 5)
 
@@ -225,7 +225,7 @@ Ground truth: adversarial ticket (contradictory) - expected LOW confidence / esc
 | Subcategory | Outlook Sync / Prompts | 0.286 |
 | Priority | P3 | 0.576 |
 
-Driven by terms: outlook, outlook keeps, asking, keeps asking, asking password, keeps. Priority rationale: ML model (no explicit impact stated); p=0.58.
+Driven by terms: outlook, outlook keeps, asking password, asking, keeps asking, keeps. Priority rationale: ML model (no explicit impact stated); p=0.58.
 
 ### Similar historical tickets (top 5)
 

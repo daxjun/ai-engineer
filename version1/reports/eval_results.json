@@ -349,8 +349,8 @@
     "method": "Replay of 194 held-out test tickets. Manual baseline = mean historical resolution time for the same root cause and priority. With assistant: correct HIGH/MEDIUM recommendation removes the diagnosis/search share (40%) and adds 0.1h review; a wrong HIGH/MEDIUM recommendation adds a 0.5h penalty; LOW/escalated tickets get no benefit (+0.1h). Simulation assumptions - to be replaced by live timestamps captured by /api/resolve."
   },
   "latency_ms": {
-    "mean": 17.4,
-    "p95": 23.7
+    "mean": 17.3,
+    "p95": 24.5
   },
   "errors": {
     "classification": [
@@ -463,5 +463,5 @@
       }
     ]
   },
-  "runtime_s": 7.5
+  "runtime_s": 9.2
 }
